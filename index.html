@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZOVIK | Men's Fashion</title>
+<style>
+body{margin:0;background:#111;color:white;font-family:Arial}
+header{text-align:center;padding:25px;background:#080808}
+.logo{font-size:38px;letter-spacing:8px;color:#d6b46a;font-weight:bold}
+.hero{text-align:center;padding:80px 15px}
+h1{font-size:36px}
+button{padding:14px 25px;background:#d6b46a;border:0;font-weight:bold}
+section{padding:25px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:#222;padding:15px;text-align:center}
+.price{color:#d6b46a}
+footer{text-align:center;padding:25px;background:#080808}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ZOVIK</div>
+<p>MEN'S FASHION</p>
+</header>
+<div class="hero">
+<h1>DEFINE YOUR STYLE</h1>
+<p>Premium Men's Clothing Collection</p>
+<button onclick="document.getElementById('products').scrollIntoView()">SHOP NOW</button>
+</div>
+<section id="products">
+<h2>OUR COLLECTION</h2>
+<div class="products">
+<div class="product">
+<h3>Oversized T-Shirt</h3>
+<p class="price">৳650</p>
+<button onclick="order('Oversized T-Shirt')">ORDER</button>
+</div>
+<div class="product">
+<h3>Premium Polo</h3>
+<p class="price">৳850</p>
+<button onclick="order('Premium Polo')">ORDER</button>
+</div>
+</div>
+</section>
+<footer>
+<p>ZOVIK | Men's Fashion</p>
+<p>Contact: 01929335991</p>
+</footer>
+<script>
+function order(p){
+let m=encodeURIComponent("Hello ZOVIK, I want to order "+p);
+window.open("https://wa.me/8801929335991?text="+m);
+}
+</script>
+</body>
+</html>
