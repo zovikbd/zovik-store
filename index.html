@@ -1,48 +1,317 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZOVIK Men's Fashion</title>
+<title>ZOVIK | Premium Men's Fashion</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;background:#111;color:white;font-family:Arial}
-header{text-align:center;padding:25px;background:#080808}
-h1{color:#d6b46a;letter-spacing:8px}
-.hero{text-align:center;padding:80px 10px}
-h2{color:#d6b46a}
-button{background:#d6b46a;padding:12px;border:0}
-.product{text-align:center;background:#222;margin:15px;padding:20px}
-footer{text-align:center;padding:25px}
+:root{--gold:#d6b46a;--bg:#101010;--panel:#1c1c1c;--muted:#aaa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{background:#080808;padding:20px;text-align:center;border-bottom:1px solid #333}
+.logo{font-size:34px;letter-spacing:9px;color:var(--gold);font-weight:bold}
+header p{letter-spacing:3px;font-size:11px;color:#bbb}
+nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;padding:14px}
+a,button{cursor:pointer}
+nav a{color:white;text-decoration:none;font-size:14px}
+.hero{text-align:center;padding:65px 18px;background:linear-gradient(#000b,#000b),radial-gradient(#59451d,#111)}
+.hero h1{font-size:clamp(27px,6vw,48px);color:var(--gold);margin:10px}
+.hero p{color:#ccc}
+.btn{background:var(--gold);color:#111;border:0;padding:12px 20px;font-weight:bold;border-radius:3px}
+section{padding:28px 16px;max-width:1100px;margin:auto}
+h2{text-align:center;color:var(--gold);letter-spacing:2px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--panel);padding:18px;border:1px solid #333;border-radius:5px}
+.card img{width:100%;height:190px;object-fit:cover;background:#292929}
+.card h3{margin-bottom:8px}
+.price{color:var(--gold);font-weight:bold}
+.muted{color:var(--muted);font-size:14px}
+form{display:grid;gap:12px}
+input,textarea,select{width:100%;padding:12px;background:#111;color:white;border:1px solid #555;border-radius:3px}
+textarea{min-height:75px}
+.panel{background:var(--panel);padding:18px;border:1px solid #333;border-radius:5px;margin:14px auto;max-width:700px}
+.hidden{display:none!important}
+.notice{text-align:center;color:#bbb;padding:15px}
+.orderbox{margin-top:12px}
+.orderrow{border:1px solid #444;padding:12px;margin:10px 0;border-radius:4px}
+footer{text-align:center;padding:30px;color:#999;border-top:1px solid #333;margin-top:30px}
+.smallbtn{padding:8px 12px;margin:4px}
 </style>
 </head>
 <body>
 <header>
-<h1>ZOVIK</h1>
+<div class="logo">ZOVIK</div>
 <p>PREMIUM MEN'S FASHION</p>
 </header>
-<div class="hero">
-<h2>STYLE THAT DEFINES YOU</h2>
-<p>Welcome to ZOVIK</p>
-<button onclick="document.getElementById('shop').scrollIntoView()">SHOP NOW</button>
+<nav>
+<a href="#home">Home</a>
+<a href="#shop">Collection</a>
+<a href="#contact">Contact</a>
+<a href="#admin">Admin</a>
+</nav>
+
+<div class="hero" id="home">
+<h1>STYLE THAT DEFINES YOU</h1>
+<p>Discover your style with ZOVIK</p>
+<button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
 </div>
+
 <section id="shop">
-<h2 align="center">OUR COLLECTION</h2>
-<div class="product">
-<h3>Oversized T-Shirt</h3>
-<p>Price: ৳650</p>
-<button onclick="alert('Contact ZOVIK to order')">ORDER NOW</button>
-</div>
-<div class="product">
-<h3>Premium Polo</h3>
-<p>Price: ৳750</p>
-<button onclick="alert('Contact ZOVIK to order')">ORDER NOW</button>
-</div>
-<div class="product">
-<h3>Casual Shirt</h3>
-<p>Price: ৳950</p>
-<button onclick="alert('Contact ZOVIK to order')">ORDER NOW</button>
+<h2>OUR COLLECTION</h2>
+<p class="notice" id="shopMessage">পণ্য লোড হচ্ছে...</p>
+<div class="products" id="products"></div>
+</section>
+
+<section id="contact">
+<h2>CONTACT ZOVIK</h2>
+<div class="panel">
+<p>অর্ডার বা তথ্যের জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p>
+<p class="muted">আপনার অর্ডার ওয়েবসাইটের মাধ্যমে জমা দিতে পারবেন।</p>
 </div>
 </section>
+
+<section id="admin">
+<h2>ADMIN PANEL</h2>
+<div class="panel" id="loginPanel">
+<p class="muted">শুধু অনুমোদিত অ্যাডমিন লগইন করতে পারবেন।</p>
+<form id="loginForm">
+<input id="adminEmail" type="email" placeholder="Admin email" required>
+<input id="adminPassword" type="password" placeholder="Password" required>
+<button class="btn" type="submit">LOGIN</button>
+</form>
+<p id="loginMessage" class="muted"></p>
+</div>
+<div class="panel hidden" id="dashboard">
+<h3 style="color:var(--gold)">Admin Dashboard</h3>
+<button class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
+<button class="btn smallbtn" id="logout">Logout</button>
+<div id="ordersList" class="orderbox"></div>
+</div>
+</section>
+
 <footer>© 2026 ZOVIK. All Rights Reserved.</footer>
+
+<div id="orderModal" class="hidden" style="position:fixed;inset:0;background:#000d;overflow:auto;padding:20px;z-index:5">
+<div class="panel" style="margin:30px auto">
+<h2>PLACE YOUR ORDER</h2>
+<form id="orderForm">
+<input id="customerName" placeholder="আপনার নাম" required>
+<input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর" required>
+<textarea id="customerAddress" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
+<select id="orderSize" required>
+<option value="">সাইজ নির্বাচন করুন</option>
+<option value="M">M</option>
+<option value="L">L</option>
+<option value="XL">XL</option>
+<option value="XXL">XXL</option>
+</select>
+<input id="orderQty" type="number" min="1" value="1" required>
+<p id="selectedProduct" class="muted"></p>
+<button class="btn" type="submit">CONFIRM ORDER</button>
+<button class="btn" type="button" id="closeOrder" style="background:#555;color:white">CLOSE</button>
+</form>
+<p id="orderMessage" class="muted"></p>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://bkcqzavuvhjeqnucyhex.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let chosenProduct = null;
+let currentAdmin = null;
+
+function safeText(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function loadProducts(){
+ const box=document.getElementById("products");
+ const msg=document.getElementById("shopMessage");
+ const {data,error}=await db.from("products")
+  .select("id,name,description,price,image_url,sizes,stock")
+  .eq("active",true).order("created_at",{ascending:false});
+ if(error){msg.textContent="পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।";return;}
+ box.innerHTML="";
+ if(!data || data.length===0){msg.textContent="এখনো কোনো পণ্য যোগ করা হয়নি।";return;}
+ msg.textContent="";
+ data.forEach(p=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const image=p.image_url ? `<img src="${safeText(p.image_url)}" alt="${safeText(p.name)}">` : "";
+  card.innerHTML=`${image}<h3>${safeText(p.name)}</h3>
+   <p class="muted">${safeText(p.description || "")}</p>
+   <p class="price">৳${safeText(p.price)}</p>
+   <p class="muted">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p>
+   <button class="btn orderButton">ORDER NOW</button>`;
+  card.querySelector("button").addEventListener("click",()=>openOrder(p));
+  box.appendChild(card);
+ });
+}
+
+function openOrder(product){
+ chosenProduct=product;
+ document.getElementById("selectedProduct").textContent=
+  "পণ্য: "+product.name+" | মূল্য: ৳"+product.price;
+ document.getElementById("orderMessage").textContent="";
+ document.getElementById("orderModal").classList.remove("hidden");
+}
+document.getElementById("closeOrder").onclick=()=>{
+ document.getElementById("orderModal").classList.add("hidden");
+};
+
+document.getElementById("orderForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!chosenProduct)return;
+
+ const form=e.currentTarget;
+ const button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById("orderMessage");
+
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+ const address=document.getElementById("customerAddress").value.trim();
+ const size=document.getElementById("orderSize").value;
+ const qty=Number(document.getElementById("orderQty").value);
+ const price=Number(chosenProduct.price);
+
+ if(!name||!phone||!address||!size){
+  message.textContent="সব ঘর পূরণ করুন এবং সাইজ নির্বাচন করুন।";
+  return;
+ }
+
+ const phoneDigits=phone.replace(/\D/g,"");
+ if(phoneDigits.length<10||phoneDigits.length>15){
+  message.textContent="সঠিক মোবাইল নম্বর দিন।";
+  return;
+ }
+
+ if(!["M","L","XL","XXL"].includes(size)){
+  message.textContent="সঠিক সাইজ নির্বাচন করুন।";
+  return;
+ }
+
+ if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0){
+  message.textContent="সঠিক পরিমাণ ও মূল্য দিন।";
+  return;
+ }
+
+ if(Number.isFinite(Number(chosenProduct.stock)) &&
+    qty>Number(chosenProduct.stock)){
+  message.textContent="দুঃখিত, পর্যাপ্ত স্টক নেই।";
+  return;
+ }
+
+ const order={
+  customer_name:name,
+  phone:phone,
+  address:address,
+  product_id:chosenProduct.id,
+  product_name:chosenProduct.name,
+  size:size,
+  quantity:qty,
+  unit_price:price,
+  total:price*qty,
+  status:"new"
+ };
+
+ button.disabled=true;
+ message.textContent="অর্ডার জমা হচ্ছে...";
+
+ try{
+  const {error}=await db.from("orders").insert(order);
+
+  if(error){
+   console.error("Order error:",error);
+   message.textContent="Database Error: "+error.message;
+   return;
+  }
+
+  message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! ZOVIK-এর পক্ষ থেকে ধন্যবাদ।";
+  message.style.color="#d6b46a";
+  form.reset();
+
+ }catch(error){
+  console.error(error);
+  message.textContent="সংযোগ সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+ }finally{
+  button.disabled=false;
+ }
+});
+
+async function checkAdmin(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){showLogin();return;}
+ const {data,error:roleError}=await db.from("admin_users")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+ if(roleError||!data){await db.auth.signOut();showLogin();return;}
+ currentAdmin=user;
+ document.getElementById("loginPanel").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ await loadOrders();
+}
+function showLogin(){
+ document.getElementById("loginPanel").classList.remove("hidden");
+ document.getElementById("dashboard").classList.add("hidden");
+ currentAdmin=null;
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("loginMessage");
+ msg.textContent="লগইন হচ্ছে...";
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent="লগইন হয়নি। ইমেইল বা পাসওয়ার্ড পরীক্ষা করুন।";return;}
+ await checkAdmin();
+ if(!currentAdmin)msg.textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";
+ else msg.textContent="";
+});
+async function loadOrders(){
+ const box=document.getElementById("ordersList");
+ box.textContent="অর্ডার লোড হচ্ছে...";
+ const {data,error}=await db.from("orders")
+  .select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="অর্ডার দেখা যাচ্ছে না। অনুমতি বা সংযোগ পরীক্ষা করুন।";return;}
+ box.innerHTML="";
+ if(!data||data.length===0){box.textContent="এখনো কোনো অর্ডার নেই।";return;}
+ data.forEach(o=>{
+  const item=document.createElement("div");
+  item.className="orderrow";
+  item.innerHTML=`<b>${safeText(o.customer_name)}</b>
+   <p>পণ্য: ${safeText(o.product_name)} | সাইজ: ${safeText(o.size)}</p>
+   <p>ফোন: ${safeText(o.phone)}</p>
+   <p>ঠিকানা: ${safeText(o.address)}</p>
+   <p>পরিমাণ: ${safeText(o.quantity)} | মোট: ৳${safeText(o.total)}</p>
+   <p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
+  const select=document.createElement("select");
+  ["new","confirmed","processing","shipped","delivered","cancelled"].forEach(s=>{
+   const option=document.createElement("option");
+   option.value=s;option.textContent=s;
+   if(s===o.status)option.selected=true;
+   select.appendChild(option);
+  });
+  const update=document.createElement("button");
+  update.className="btn smallbtn";update.textContent="Update Status";
+  update.onclick=async()=>{
+   const {error}=await db.from("orders").update({status:select.value}).eq("id",o.id);
+   alert(error?"স্ট্যাটাস আপডেট হয়নি।":"স্ট্যাটাস আপডেট হয়েছে।");
+   if(!error)loadOrders();
+  };
+  item.append(select,update);
+  box.appendChild(item);
+ });
+}
+document.getElementById("refreshOrders").onclick=loadOrders;
+document.getElementById("logout").onclick=async()=>{
+ await db.auth.signOut();showLogin();
+};
+loadProducts();
+checkAdmin();
+</script>
 </body>
 </html>
