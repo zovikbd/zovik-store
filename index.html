@@ -37,12 +37,159 @@ textarea{min-height:75px}
 .orderrow{border:1px solid #444;padding:12px;margin:10px 0;border-radius:4px}
 footer{text-align:center;padding:30px;color:#999;border-top:1px solid #333;margin-top:30px}
 .smallbtn{padding:8px 12px;margin:4px}
+
+/* ZOVIK PREMIUM BLACK & GOLD DESIGN */
+header {
+ background:#050505;
+ padding:12px 16px;
+ border-bottom:1px solid #b99139;
+}
+.brand-logo {
+ display:block;
+ width:125px;
+ height:125px;
+ object-fit:contain;
+ margin:auto;
+}
+nav {
+ background:#080808;
+ position:sticky;
+ top:0;
+ z-index:4;
+ border-bottom:1px solid #30240e;
+}
+nav a {
+ color:#f4d17b;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+nav a:hover { color:#fff; }
+.hero {
+ min-height:350px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ background:
+ linear-gradient(90deg,#000b,#0008),
+ url("zovik-banner.webp") center center / cover no-repeat;
+ border-bottom:1px solid #b99139;
+ padding:55px 18px;
+}
+.hero h1 {
+ color:#f3cc68;
+ text-shadow:0 2px 12px #000;
+}
+.hero p {
+ color:#fff;
+ text-shadow:0 2px 8px #000;
+}
+.btn {
+ background:linear-gradient(135deg,#ffe49a,#c18b24,#f5d477);
+ color:#100d06;
+ border:1px solid #ffe49a;
+ border-radius:4px;
+ padding:13px 23px;
+ transition:all .2s ease;
+}
+.btn:hover {
+ filter:brightness(1.12);
+ transform:translateY(-1px);
+}
+section { padding:38px 16px; }
+h2 {
+ color:#e5bd63;
+ letter-spacing:3px;
+}
+.card {
+ background:linear-gradient(145deg,#202020,#101010);
+ border:1px solid #66501f;
+ border-radius:8px;
+ padding:16px;
+ box-shadow:0 8px 22px #0008;
+}
+.card img {
+ height:240px;
+ object-fit:contain;
+ border-radius:5px;
+}
+.card h3 { color:#f5d47f; }
+.price { color:#f3cd70; font-size:20px; }
+.panel {
+ background:#151515;
+ border:1px solid #66501f;
+ border-radius:8px;
+}
+input,textarea,select {
+ border:1px solid #80652c;
+ border-radius:5px;
+}
+input:focus,textarea:focus,select:focus {
+ outline:1px solid #e5bd63;
+}
+footer {
+ background:#080808;
+ border-top:1px solid #8c6b2c;
+}
+@media(max-width:600px) {
+ .brand-logo { width:105px; height:105px; }
+ nav { gap:14px; }
+ nav a { font-size:12px; }
+ .hero { min-height:260px; padding:35px 12px; }
+ .hero h1 { font-size:28px; }
+ .card img { height:210px; }
+}
+
+
+/* ZOVIK CLEAN PREMIUM HOMEPAGE */
+.hero {
+ background:#050505;
+ padding:0;
+ min-height:0;
+ border-bottom:1px solid #9d792e;
+}
+.hero-banner {
+ display:block;
+ width:100%;
+ height:auto;
+ object-fit:contain;
+}
+.hero-action {
+ text-align:center;
+ padding:24px 12px;
+ background:linear-gradient(180deg,#080808,#17130b);
+}
+.product-placeholder {
+ height:220px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ background:radial-gradient(circle,#30240e,#101010 70%);
+ border:1px solid #5c471e;
+ color:#e8c66e;
+}
+.product-placeholder span {
+ font-size:76px;
+ font-weight:bold;
+ letter-spacing:5px;
+}
+.product-placeholder small {
+ letter-spacing:3px;
+ font-size:10px;
+}
+@media(max-width:600px) {
+ .hero-banner { width:100%; }
+ .hero-action { padding:18px 12px; }
+ .product-placeholder { height:190px; }
+}
+
 </style>
 </head>
 <body>
 <header>
-<div class="logo">ZOVIK</div>
-<p>PREMIUM MEN'S FASHION</p>
+<img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK Men's Fashion">
 </header>
 <nav>
 <a href="#home">Home</a>
@@ -52,9 +199,10 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #333;margi
 </nav>
 
 <div class="hero" id="home">
-<h1>STYLE THAT DEFINES YOU</h1>
-<p>Discover your style with ZOVIK</p>
+<img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection">
+<div class="hero-action">
 <button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
+</div>
 </div>
 
 <section id="shop">
@@ -129,6 +277,24 @@ function safeText(value){
  }[c]));
 }
 
+
+const PRODUCT_IMAGE_URLS = [
+ {terms:["fine knit polo","fine-knit-polo"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/fine-knit-polo.webp"},
+ {terms:["heavyweight tee","heavyweight-tee"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/heavyweight-tee.webp"},
+ {terms:["linen shirt","linen-shirt"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/linen-shirt.webp"},
+ {terms:["tailored trouser","tailored-trouser"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/tailored-trouser.webp"},
+ {terms:["oversized t-shirt","oversized tee","oversized-tshirt"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/zovik-oversized-tshirt.webp"}
+];
+
+function getProductImage(product){
+ const name=String(product.name || "").toLowerCase();
+ const match=PRODUCT_IMAGE_URLS.find(item =>
+  item.terms.some(term => name.includes(term))
+ );
+ return match ? match.url : (product.image_url || "");
+}
+
+
 async function loadProducts(){
  const box=document.getElementById("products");
  const msg=document.getElementById("shopMessage");
@@ -142,7 +308,10 @@ async function loadProducts(){
  data.forEach(p=>{
   const card=document.createElement("div");
   card.className="card";
-  const image=p.image_url ? `<img src="${safeText(p.image_url)}" alt="${safeText(p.name)}">` : "";
+  const imageUrl=getProductImage(p);
+  const image=imageUrl
+   ? `<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}">`
+   : `<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   card.innerHTML=`${image}<h3>${safeText(p.name)}</h3>
    <p class="muted">${safeText(p.description || "")}</p>
    <p class="price">৳${safeText(p.price)}</p>
