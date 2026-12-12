@@ -254,7 +254,7 @@ async function loadOrders(){
  data.forEach(o=>{
   const item=document.createElement("div");item.className="orderrow";
   const deliveryText=o.delivery_charge===null||o.delivery_charge===undefined?"রেকর্ডে নেই":("৳"+safeText(o.delivery_charge));
-  const stockText=o.stock_deducted===true?"স্টক কাটা হয়েছে":(o.stock_deducted===false?(o.status==="cancelled"?"স্টক ফেরত দেওয়া হয়েছে":"স্টক কাটা হয়নি"):"স্টক অবস্থা অজানা");
+  const stockText=o.stock_deducted===true?"স্টক বর্তমানে কাটা আছে":(o.stock_deducted===false?"স্টক বর্তমানে কাটা নেই":"স্টক অবস্থা অজানা");
   item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য: ${safeText(o.product_name)} | সাইজ: ${safeText(o.size)}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>পরিমাণ: ${safeText(o.quantity)} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
   const select=document.createElement("select");
   ["pending","new","confirmed","processing","shipped","delivered","cancelled"].forEach(status=>{const option=document.createElement("option");option.value=status;option.textContent=status;if(status===o.status)option.selected=true;select.appendChild(option);});
