@@ -154,7 +154,7 @@ async function loadProducts(){
  const box=document.getElementById("products");
  const msg=document.getElementById("shopMessage");
  const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock").eq("active",true).order("created_at",{ascending:false});
- if(error){msg.textContent="পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।";return;}
+ if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";
  if(!data || data.length===0){msg.textContent="এখনো কোনো পণ্য যোগ করা হয়নি।";return;}
  msg.textContent="";
@@ -223,7 +223,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 async function loadOrders(){
  const box=document.getElementById("ordersList");box.textContent="অর্ডার লোড হচ্ছে...";
  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
- if(error){box.textContent="অর্ডার দেখা যাচ্ছে না। অনুমতি বা সংযোগ পরীক্ষা করুন।";return;}
+ if(error){console.error("ZOVIK orders load error:",error);box.textContent="অর্ডার লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";if(!data||data.length===0){box.textContent="এখনো কোনো অর্ডার নেই।";return;}
  data.forEach(o=>{
   const item=document.createElement("div");item.className="orderrow";
@@ -231,7 +231,7 @@ async function loadOrders(){
   const select=document.createElement("select");
   ["pending","new","confirmed","processing","shipped","delivered","cancelled"].forEach(status=>{const option=document.createElement("option");option.value=status;option.textContent=status;if(status===o.status)option.selected=true;select.appendChild(option);});
   const update=document.createElement("button");update.className="btn smallbtn";update.textContent="Update Status";
-  update.onclick=async()=>{update.disabled=true;const {error}=await db.from("orders").update({status:select.value}).eq("id",o.id);alert(error?"স্ট্যাটাস আপডেট হয়নি।":"স্ট্যাটাস আপডেট হয়েছে।");update.disabled=false;if(!error)loadOrders();};
+  update.onclick=async()=>{update.disabled=true;try{const {data,error}=await db.from("orders").update({status:select.value}).eq("id",o.id).select("id,status").maybeSingle();if(error){console.error("ZOVIK order status update error:",error);alert("স্ট্যাটাস আপডেট হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"অনুমতি বা ডাটাবেস সমস্যা"));}else if(!data){alert("কোনো অর্ডার আপডেট হয়নি। Supabase RLS/UPDATE অনুমতি পরীক্ষা করুন।");}else{alert("স্ট্যাটাস আপডেট হয়েছে: "+data.status);await loadOrders();}}catch(e){console.error("ZOVIK order status update exception:",e);alert("সংযোগ সমস্যা: "+(e.message||"আবার চেষ্টা করুন"));}finally{update.disabled=false;}};
   item.append(select,update);box.appendChild(item);
  });
 }
