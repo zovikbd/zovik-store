@@ -43,6 +43,9 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 .product-placeholder span{font-size:76px;font-weight:bold;letter-spacing:5px}
 .product-placeholder small{letter-spacing:3px;font-size:10px}
 #orderModal{position:fixed;inset:0;background:#000d;overflow:auto;padding:20px;z-index:5}
+.price-summary{background:#17130b;border:1px solid #66501f;border-radius:6px;padding:12px;margin:12px 0;color:#f4d17b;line-height:1.9}
+.contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.contact-links a{color:#f4d17b;border:1px solid #9d792e;padding:10px 14px;border-radius:4px;text-decoration:none}
 @media(max-width:600px){.brand-logo{width:105px;height:105px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.card img{height:210px}.product-placeholder{height:190px}}
 </style>
 </head>
@@ -62,7 +65,14 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 </section>
 <section id="contact">
 <h2>CONTACT ZOVIK</h2>
-<div class="panel"><p>অর্ডার বা তথ্যের জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p><p class="muted">আপনার অর্ডার ওয়েবসাইটের মাধ্যমে জমা দিতে পারবেন।</p></div>
+<div class="panel">
+<p>অর্ডার বা তথ্যের জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p>
+<p class="muted">বাংলাদেশজুড়ে Cash on Delivery (COD)।</p>
+<div class="contact-links">
+<a href="https://wa.me/8801929335991" target="_blank" rel="noopener">WhatsApp: 01929335991</a>
+<a href="https://www.facebook.com/share/19TJM8mDhY/" target="_blank" rel="noopener">Facebook</a>
+</div>
+</div>
 </section>
 <section id="admin">
 <h2>ADMIN PANEL</h2>
@@ -89,11 +99,19 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 <input id="customerName" placeholder="আপনার নাম" required>
 <input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর" required>
 <textarea id="customerAddress" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
+<label for="deliveryZone">ডেলিভারি এলাকা</label>
+<select id="deliveryZone" required>
+<option value="dhaka">ঢাকা শহর — ৳60</option>
+<option value="sub_dhaka">ঢাকার আশেপাশে — ৳80</option>
+<option value="outside_dhaka">ঢাকার বাইরে — ৳120</option>
+</select>
 <select id="orderSize" required>
 <option value="">সাইজ নির্বাচন করুন</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
 </select>
+<label for="orderQty">পরিমাণ</label>
 <input id="orderQty" type="number" min="1" step="1" value="1" required>
 <p id="selectedProduct" class="muted"></p>
+<div class="price-summary" id="priceSummary">পণ্যের মূল্য: ৳0<br>ডেলিভারি চার্জ: ৳60<br><b>সর্বমোট: ৳60</b></div>
 <button class="btn" type="submit">CONFIRM ORDER</button>
 <button class="btn" type="button" id="closeOrder" style="background:#555;color:white">CLOSE</button>
 </form><p id="orderMessage" class="muted" aria-live="polite"></p>
@@ -105,11 +123,19 @@ const SUPABASE_KEY = "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let chosenProduct = null;
 let currentAdmin = null;
+const DELIVERY_FEES={dhaka:60,sub_dhaka:80,outside_dhaka:120};
 
 function safeText(value){
  return String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
+}
+function updateOrderPrice(){
+ const zone=document.getElementById("deliveryZone").value;
+ const qty=Math.max(1,Number(document.getElementById("orderQty").value)||1);
+ const subtotal=(Number(chosenProduct?.price)||0)*qty;
+ const fee=DELIVERY_FEES[zone]??60;
+ document.getElementById("priceSummary").innerHTML=`পণ্যের মূল্য: ৳${subtotal}<br>ডেলিভারি চার্জ: ৳${fee}<br><b>সর্বমোট: ৳${subtotal+fee}</b>`;
 }
 
 const PRODUCT_IMAGE_URLS = [
@@ -119,174 +145,99 @@ const PRODUCT_IMAGE_URLS = [
  {terms:["tailored trouser","tailored-trouser"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/tailored-trouser.webp"},
  {terms:["oversized t-shirt","oversized tee","oversized-tshirt"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/zovik-oversized-tshirt.webp"}
 ];
-
 function getProductImage(product){
  const name=String(product.name || "").toLowerCase();
  const match=PRODUCT_IMAGE_URLS.find(item=>item.terms.some(term=>name.includes(term)));
  return match ? match.url : (product.image_url || "");
 }
-
 async function loadProducts(){
  const box=document.getElementById("products");
  const msg=document.getElementById("shopMessage");
- const {data,error}=await db.from("products")
-  .select("id,name,description,price,image_url,sizes,stock")
-  .eq("active",true).order("created_at",{ascending:false});
+ const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock").eq("active",true).order("created_at",{ascending:false});
  if(error){msg.textContent="পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।";return;}
  box.innerHTML="";
  if(!data || data.length===0){msg.textContent="এখনো কোনো পণ্য যোগ করা হয়নি।";return;}
  msg.textContent="";
  data.forEach(p=>{
-  const card=document.createElement("div");
-  card.className="card";
+  const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
-  const image=imageUrl
-   ? `<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`
-   : `<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
-  card.innerHTML=`${image}<h3>${safeText(p.name)}</h3>
-   <p class="muted">${safeText(p.description || "")}</p>
-   <p class="price">৳${safeText(p.price)}</p>
-   <p class="muted">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p>
-   <button class="btn orderButton" ${Number(p.stock)<=0?"disabled":""}>${Number(p.stock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
-  card.querySelector("button").addEventListener("click",()=>openOrder(p));
-  box.appendChild(card);
+  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
+  card.innerHTML=`${image}<h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.stock)<=0?"disabled":""}>${Number(p.stock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  card.querySelector("button").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
-
 function openOrder(product){
  chosenProduct=product;
  document.getElementById("selectedProduct").textContent="পণ্য: "+product.name+" | প্রদর্শিত মূল্য: ৳"+product.price;
  document.getElementById("orderMessage").textContent="";
  document.getElementById("orderMessage").style.color="";
  document.getElementById("orderForm").reset();
+ updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
 }
-document.getElementById("closeOrder").onclick=()=>{
- document.getElementById("orderModal").classList.add("hidden");
-};
+document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
+document.getElementById("deliveryZone").addEventListener("change",updateOrderPrice);
+document.getElementById("closeOrder").onclick=()=>document.getElementById("orderModal").classList.add("hidden");
 
 document.getElementById("orderForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!chosenProduct)return;
- const form=e.currentTarget;
- const button=form.querySelector('button[type="submit"]');
- const message=document.getElementById("orderMessage");
+ e.preventDefault();if(!chosenProduct)return;
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),message=document.getElementById("orderMessage");
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
  const address=document.getElementById("customerAddress").value.trim();
  const size=document.getElementById("orderSize").value;
  const qty=Number(document.getElementById("orderQty").value);
-
- if(name.length<2||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||!size){
-  message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";
-  return;
- }
- if(!Number.isInteger(qty)||qty<1){
-  message.textContent="সঠিক পরিমাণ দিন।";
-  return;
- }
-
- button.disabled=true;
- message.style.color="";
- message.textContent="অর্ডার জমা হচ্ছে...";
+ const deliveryZone=document.getElementById("deliveryZone").value;
+ if(name.length<2||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||!size){message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";return;}
+ if(!Number.isInteger(qty)||qty<1){message.textContent="সঠিক পরিমাণ দিন।";return;}
+ button.disabled=true;message.style.color="";message.textContent="অর্ডার জমা হচ্ছে...";
  try{
-  const {data,error}=await db.rpc("place_order",{
-   p_customer_name:name,
-   p_phone:phone,
-   p_address:address,
-   p_product_id:chosenProduct.id,
-   p_size:size,
-   p_quantity:qty
-  });
+  const {data,error}=await db.rpc("place_order",{p_customer_name:name,p_phone:phone,p_address:address,p_product_id:chosenProduct.id,p_size:size,p_quantity:qty,p_delivery_zone:deliveryZone});
   if(error){
    console.error("Order RPC error:",error);
-   message.textContent=error.message.includes("Insufficient stock")
-    ?"দুঃখিত, পর্যাপ্ত স্টক নেই।"
-    :error.message.includes("Product is unavailable")
-     ?"দুঃখিত, পণ্যটি এখন পাওয়া যাচ্ছে না।"
-     :"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।";
+   message.textContent=error.message.includes("Insufficient stock")?"দুঃখিত, পর্যাপ্ত স্টক নেই।":error.message.includes("Product is unavailable")?"দুঃখিত, পণ্যটি এখন পাওয়া যাচ্ছে না।":"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।";
    return;
   }
   message.style.color="#d6b46a";
-  message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত");
-  form.reset();
-  await loadProducts();
- }catch(error){
-  console.error(error);
-  message.textContent="সংযোগ সমস্যা হয়েছে। আবার চেষ্টা করুন।";
- }finally{
-  button.disabled=false;
- }
+  message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত")+" | সর্বমোট: ৳"+(data?.total ?? "হিসাব করা হয়েছে");
+  form.reset();await loadProducts();
+ }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা হয়েছে। আবার চেষ্টা করুন।";}
+ finally{button.disabled=false;}
 });
 
 async function checkAdmin(){
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){showLogin();return;}
- const {data,error:roleError}=await db.from("admin_users")
-  .select("user_id").eq("user_id",user.id).maybeSingle();
+ const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(roleError||!data){await db.auth.signOut();showLogin();return;}
- currentAdmin=user;
- document.getElementById("loginPanel").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- await loadOrders();
+ currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await loadOrders();
 }
-function showLogin(){
- document.getElementById("loginPanel").classList.remove("hidden");
- document.getElementById("dashboard").classList.add("hidden");
- currentAdmin=null;
-}
+function showLogin(){document.getElementById("loginPanel").classList.remove("hidden");document.getElementById("dashboard").classList.add("hidden");currentAdmin=null;}
 document.getElementById("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const msg=document.getElementById("loginMessage");
- msg.textContent="লগইন হচ্ছে...";
- const email=document.getElementById("adminEmail").value.trim();
- const password=document.getElementById("adminPassword").value;
+ e.preventDefault();const msg=document.getElementById("loginMessage");msg.textContent="লগইন হচ্ছে...";
+ const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
  const {error}=await db.auth.signInWithPassword({email,password});
  if(error){msg.textContent="লগইন হয়নি। ইমেইল বা পাসওয়ার্ড পরীক্ষা করুন।";return;}
- await checkAdmin();
- if(!currentAdmin)msg.textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";
- else msg.textContent="";
+ await checkAdmin();if(!currentAdmin)msg.textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";else msg.textContent="";
 });
 async function loadOrders(){
- const box=document.getElementById("ordersList");
- box.textContent="অর্ডার লোড হচ্ছে...";
- const {data,error}=await db.from("orders")
-  .select("*").order("created_at",{ascending:false}).limit(100);
+ const box=document.getElementById("ordersList");box.textContent="অর্ডার লোড হচ্ছে...";
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){box.textContent="অর্ডার দেখা যাচ্ছে না। অনুমতি বা সংযোগ পরীক্ষা করুন।";return;}
- box.innerHTML="";
- if(!data||data.length===0){box.textContent="এখনো কোনো অর্ডার নেই।";return;}
+ box.innerHTML="";if(!data||data.length===0){box.textContent="এখনো কোনো অর্ডার নেই।";return;}
  data.forEach(o=>{
-  const item=document.createElement("div");
-  item.className="orderrow";
-  item.innerHTML=`<b>${safeText(o.customer_name)}</b>
-   <p>পণ্য: ${safeText(o.product_name)} | সাইজ: ${safeText(o.size)}</p>
-   <p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p>
-   <p>পরিমাণ: ${safeText(o.quantity)} | মোট: ৳${safeText(o.total)}</p>
-   <p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
+  const item=document.createElement("div");item.className="orderrow";
+  item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য: ${safeText(o.product_name)} | সাইজ: ${safeText(o.size)}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>পরিমাণ: ${safeText(o.quantity)} | ডেলিভারি: ৳${safeText(o.delivery_charge??0)} | মোট: ৳${safeText(o.total)}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
   const select=document.createElement("select");
-  ["pending","new","confirmed","processing","shipped","delivered","cancelled"].forEach(s=>{
-   const option=document.createElement("option");
-   option.value=s;option.textContent=s;
-   if(s===o.status)option.selected=true;
-   select.appendChild(option);
-  });
-  const update=document.createElement("button");
-  update.className="btn smallbtn";update.textContent="Update Status";
-  update.onclick=async()=>{
-   update.disabled=true;
-   const {error}=await db.from("orders").update({status:select.value}).eq("id",o.id);
-   alert(error?"স্ট্যাটাস আপডেট হয়নি।":"স্ট্যাটাস আপডেট হয়েছে।");
-   update.disabled=false;
-   if(!error)loadOrders();
-  };
-  item.append(select,update);
-  box.appendChild(item);
+  ["pending","new","confirmed","processing","shipped","delivered","cancelled"].forEach(status=>{const option=document.createElement("option");option.value=status;option.textContent=status;if(status===o.status)option.selected=true;select.appendChild(option);});
+  const update=document.createElement("button");update.className="btn smallbtn";update.textContent="Update Status";
+  update.onclick=async()=>{update.disabled=true;const {error}=await db.from("orders").update({status:select.value}).eq("id",o.id);alert(error?"স্ট্যাটাস আপডেট হয়নি।":"স্ট্যাটাস আপডেট হয়েছে।");update.disabled=false;if(!error)loadOrders();};
+  item.append(select,update);box.appendChild(item);
  });
 }
 document.getElementById("refreshOrders").onclick=loadOrders;
 document.getElementById("logout").onclick=async()=>{await db.auth.signOut();showLogin();};
-loadProducts();
-checkAdmin();
+loadProducts();checkAdmin();
 </script>
 </body>
 </html>
