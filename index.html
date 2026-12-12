@@ -3,222 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
 <title>ZOVIK | Premium Men's Fashion</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--gold:#d6b46a;--bg:#101010;--panel:#1c1c1c;--muted:#aaa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-header{background:#080808;padding:20px;text-align:center;border-bottom:1px solid #333}
-.logo{font-size:34px;letter-spacing:9px;color:var(--gold);font-weight:bold}
-header p{letter-spacing:3px;font-size:11px;color:#bbb}
-nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;padding:14px}
-a,button{cursor:pointer}
-nav a{color:white;text-decoration:none;font-size:14px}
-.hero{text-align:center;padding:65px 18px;background:linear-gradient(#000b,#000b),radial-gradient(#59451d,#111)}
-.hero h1{font-size:clamp(27px,6vw,48px);color:var(--gold);margin:10px}
-.hero p{color:#ccc}
-.btn{background:var(--gold);color:#111;border:0;padding:12px 20px;font-weight:bold;border-radius:3px}
-section{padding:28px 16px;max-width:1100px;margin:auto}
-h2{text-align:center;color:var(--gold);letter-spacing:2px}
+header{background:#050505;padding:12px 16px;border-bottom:1px solid #b99139;text-align:center}
+.brand-logo{display:block;width:125px;height:125px;object-fit:contain;margin:auto}
+nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;padding:14px;background:#080808;position:sticky;top:0;z-index:4;border-bottom:1px solid #30240e}
+nav a{color:#f4d17b;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:1px}
+nav a:hover{color:#fff}
+.hero{background:#050505;padding:0;min-height:0;border-bottom:1px solid #9d792e;text-align:center}
+.hero-banner{display:block;width:100%;height:auto;object-fit:contain}
+.hero-action{text-align:center;padding:24px 12px;background:linear-gradient(180deg,#080808,#17130b)}
+.btn{background:linear-gradient(135deg,#ffe49a,#c18b24,#f5d477);color:#100d06;border:1px solid #ffe49a;border-radius:4px;padding:13px 23px;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+section{padding:38px 16px;max-width:1100px;margin:auto}
+h2{text-align:center;color:#e5bd63;letter-spacing:3px}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:var(--panel);padding:18px;border:1px solid #333;border-radius:5px}
-.card img{width:100%;height:190px;object-fit:cover;background:#292929}
-.card h3{margin-bottom:8px}
-.price{color:var(--gold);font-weight:bold}
+.card{background:linear-gradient(145deg,#202020,#101010);border:1px solid #66501f;border-radius:8px;padding:16px;box-shadow:0 8px 22px #0008}
+.card img{width:100%;height:240px;object-fit:contain;background:#171717;border-radius:5px}
+.card h3{color:#f5d47f}
+.price{color:#f3cd70;font-size:20px;font-weight:bold}
 .muted{color:var(--muted);font-size:14px}
-form{display:grid;gap:12px}
-input,textarea,select{width:100%;padding:12px;background:#111;color:white;border:1px solid #555;border-radius:3px}
-textarea{min-height:75px}
-.panel{background:var(--panel);padding:18px;border:1px solid #333;border-radius:5px;margin:14px auto;max-width:700px}
+.panel{background:#151515;padding:18px;border:1px solid #66501f;border-radius:8px;margin:14px auto;max-width:700px}
 .hidden{display:none!important}
 .notice{text-align:center;color:#bbb;padding:15px}
+form{display:grid;gap:12px}
+input,textarea,select{width:100%;padding:12px;background:#111;color:white;border:1px solid #80652c;border-radius:5px}
+input:focus,textarea:focus,select:focus{outline:1px solid #e5bd63}
+textarea{min-height:75px}
 .orderbox{margin-top:12px}
 .orderrow{border:1px solid #444;padding:12px;margin:10px 0;border-radius:4px}
-footer{text-align:center;padding:30px;color:#999;border-top:1px solid #333;margin-top:30px}
 .smallbtn{padding:8px 12px;margin:4px}
-
-/* ZOVIK PREMIUM BLACK & GOLD DESIGN */
-header {
- background:#050505;
- padding:12px 16px;
- border-bottom:1px solid #b99139;
-}
-.brand-logo {
- display:block;
- width:125px;
- height:125px;
- object-fit:contain;
- margin:auto;
-}
-nav {
- background:#080808;
- position:sticky;
- top:0;
- z-index:4;
- border-bottom:1px solid #30240e;
-}
-nav a {
- color:#f4d17b;
- font-weight:bold;
- letter-spacing:1px;
-}
-nav a:hover { color:#fff; }
-.hero {
- min-height:350px;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- background:
- linear-gradient(90deg,#000b,#0008),
- url("zovik-banner.webp") center center / cover no-repeat;
- border-bottom:1px solid #b99139;
- padding:55px 18px;
-}
-.hero h1 {
- color:#f3cc68;
- text-shadow:0 2px 12px #000;
-}
-.hero p {
- color:#fff;
- text-shadow:0 2px 8px #000;
-}
-.btn {
- background:linear-gradient(135deg,#ffe49a,#c18b24,#f5d477);
- color:#100d06;
- border:1px solid #ffe49a;
- border-radius:4px;
- padding:13px 23px;
- transition:all .2s ease;
-}
-.btn:hover {
- filter:brightness(1.12);
- transform:translateY(-1px);
-}
-section { padding:38px 16px; }
-h2 {
- color:#e5bd63;
- letter-spacing:3px;
-}
-.card {
- background:linear-gradient(145deg,#202020,#101010);
- border:1px solid #66501f;
- border-radius:8px;
- padding:16px;
- box-shadow:0 8px 22px #0008;
-}
-.card img {
- height:240px;
- object-fit:contain;
- border-radius:5px;
-}
-.card h3 { color:#f5d47f; }
-.price { color:#f3cd70; font-size:20px; }
-.panel {
- background:#151515;
- border:1px solid #66501f;
- border-radius:8px;
-}
-input,textarea,select {
- border:1px solid #80652c;
- border-radius:5px;
-}
-input:focus,textarea:focus,select:focus {
- outline:1px solid #e5bd63;
-}
-footer {
- background:#080808;
- border-top:1px solid #8c6b2c;
-}
-@media(max-width:600px) {
- .brand-logo { width:105px; height:105px; }
- nav { gap:14px; }
- nav a { font-size:12px; }
- .hero { min-height:260px; padding:35px 12px; }
- .hero h1 { font-size:28px; }
- .card img { height:210px; }
-}
-
-
-/* ZOVIK CLEAN PREMIUM HOMEPAGE */
-.hero {
- background:#050505;
- padding:0;
- min-height:0;
- border-bottom:1px solid #9d792e;
-}
-.hero-banner {
- display:block;
- width:100%;
- height:auto;
- object-fit:contain;
-}
-.hero-action {
- text-align:center;
- padding:24px 12px;
- background:linear-gradient(180deg,#080808,#17130b);
-}
-.product-placeholder {
- height:220px;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:12px;
- background:radial-gradient(circle,#30240e,#101010 70%);
- border:1px solid #5c471e;
- color:#e8c66e;
-}
-.product-placeholder span {
- font-size:76px;
- font-weight:bold;
- letter-spacing:5px;
-}
-.product-placeholder small {
- letter-spacing:3px;
- font-size:10px;
-}
-@media(max-width:600px) {
- .hero-banner { width:100%; }
- .hero-action { padding:18px 12px; }
- .product-placeholder { height:190px; }
-}
-
+footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;background:#080808;margin-top:30px}
+.product-placeholder{height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,#30240e,#101010 70%);border:1px solid #5c471e;color:#e8c66e}
+.product-placeholder span{font-size:76px;font-weight:bold;letter-spacing:5px}
+.product-placeholder small{letter-spacing:3px;font-size:10px}
+#orderModal{position:fixed;inset:0;background:#000d;overflow:auto;padding:20px;z-index:5}
+@media(max-width:600px){.brand-logo{width:105px;height:105px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.card img{height:210px}.product-placeholder{height:190px}}
 </style>
 </head>
 <body>
-<header>
-<img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK Men's Fashion">
-</header>
+<header><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK Men's Fashion" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<div style=&quot;color:#d6b46a;font-size:34px;letter-spacing:9px;font-weight:bold&quot;>ZOVIK</div>')"></header>
 <nav>
-<a href="#home">Home</a>
-<a href="#shop">Collection</a>
-<a href="#contact">Contact</a>
-<a href="#admin">Admin</a>
+<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#admin">Admin</a>
 </nav>
-
 <div class="hero" id="home">
-<img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection">
-<div class="hero-action">
-<button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
+<img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none'">
+<div class="hero-action"><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
 </div>
-</div>
-
 <section id="shop">
 <h2>OUR COLLECTION</h2>
 <p class="notice" id="shopMessage">পণ্য লোড হচ্ছে...</p>
 <div class="products" id="products"></div>
 </section>
-
 <section id="contact">
 <h2>CONTACT ZOVIK</h2>
-<div class="panel">
-<p>অর্ডার বা তথ্যের জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p>
-<p class="muted">আপনার অর্ডার ওয়েবসাইটের মাধ্যমে জমা দিতে পারবেন।</p>
-</div>
+<div class="panel"><p>অর্ডার বা তথ্যের জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p><p class="muted">আপনার অর্ডার ওয়েবসাইটের মাধ্যমে জমা দিতে পারবেন।</p></div>
 </section>
-
 <section id="admin">
 <h2>ADMIN PANEL</h2>
 <div class="panel" id="loginPanel">
@@ -227,8 +72,7 @@ footer {
 <input id="adminEmail" type="email" placeholder="Admin email" required>
 <input id="adminPassword" type="password" placeholder="Password" required>
 <button class="btn" type="submit">LOGIN</button>
-</form>
-<p id="loginMessage" class="muted"></p>
+</form><p id="loginMessage" class="muted"></p>
 </div>
 <div class="panel hidden" id="dashboard">
 <h3 style="color:var(--gold)">Admin Dashboard</h3>
@@ -237,10 +81,8 @@ footer {
 <div id="ordersList" class="orderbox"></div>
 </div>
 </section>
-
 <footer>© 2026 ZOVIK. All Rights Reserved.</footer>
-
-<div id="orderModal" class="hidden" style="position:fixed;inset:0;background:#000d;overflow:auto;padding:20px;z-index:5">
+<div id="orderModal" class="hidden">
 <div class="panel" style="margin:30px auto">
 <h2>PLACE YOUR ORDER</h2>
 <form id="orderForm">
@@ -248,26 +90,19 @@ footer {
 <input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর" required>
 <textarea id="customerAddress" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
 <select id="orderSize" required>
-<option value="">সাইজ নির্বাচন করুন</option>
-<option value="M">M</option>
-<option value="L">L</option>
-<option value="XL">XL</option>
-<option value="XXL">XXL</option>
+<option value="">সাইজ নির্বাচন করুন</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
 </select>
-<input id="orderQty" type="number" min="1" value="1" required>
+<input id="orderQty" type="number" min="1" step="1" value="1" required>
 <p id="selectedProduct" class="muted"></p>
 <button class="btn" type="submit">CONFIRM ORDER</button>
 <button class="btn" type="button" id="closeOrder" style="background:#555;color:white">CLOSE</button>
-</form>
-<p id="orderMessage" class="muted"></p>
+</form><p id="orderMessage" class="muted" aria-live="polite"></p>
 </div>
 </div>
-
 <script>
 const SUPABASE_URL = "https://bkcqzavuvhjeqnucyhex.supabase.co";
 const SUPABASE_KEY = "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 let chosenProduct = null;
 let currentAdmin = null;
 
@@ -276,7 +111,6 @@ function safeText(value){
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 
 const PRODUCT_IMAGE_URLS = [
  {terms:["fine knit polo","fine-knit-polo"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/fine-knit-polo.webp"},
@@ -288,12 +122,9 @@ const PRODUCT_IMAGE_URLS = [
 
 function getProductImage(product){
  const name=String(product.name || "").toLowerCase();
- const match=PRODUCT_IMAGE_URLS.find(item =>
-  item.terms.some(term => name.includes(term))
- );
+ const match=PRODUCT_IMAGE_URLS.find(item=>item.terms.some(term=>name.includes(term)));
  return match ? match.url : (product.image_url || "");
 }
-
 
 async function loadProducts(){
  const box=document.getElementById("products");
@@ -310,13 +141,13 @@ async function loadProducts(){
   card.className="card";
   const imageUrl=getProductImage(p);
   const image=imageUrl
-   ? `<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}">`
+   ? `<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`
    : `<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   card.innerHTML=`${image}<h3>${safeText(p.name)}</h3>
    <p class="muted">${safeText(p.description || "")}</p>
    <p class="price">৳${safeText(p.price)}</p>
    <p class="muted">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p>
-   <button class="btn orderButton">ORDER NOW</button>`;
+   <button class="btn orderButton" ${Number(p.stock)<=0?"disabled":""}>${Number(p.stock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
   card.querySelector("button").addEventListener("click",()=>openOrder(p));
   box.appendChild(card);
  });
@@ -324,9 +155,10 @@ async function loadProducts(){
 
 function openOrder(product){
  chosenProduct=product;
- document.getElementById("selectedProduct").textContent=
-  "পণ্য: "+product.name+" | মূল্য: ৳"+product.price;
+ document.getElementById("selectedProduct").textContent="পণ্য: "+product.name+" | প্রদর্শিত মূল্য: ৳"+product.price;
  document.getElementById("orderMessage").textContent="";
+ document.getElementById("orderMessage").style.color="";
+ document.getElementById("orderForm").reset();
  document.getElementById("orderModal").classList.remove("hidden");
 }
 document.getElementById("closeOrder").onclick=()=>{
@@ -336,74 +168,49 @@ document.getElementById("closeOrder").onclick=()=>{
 document.getElementById("orderForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!chosenProduct)return;
-
  const form=e.currentTarget;
  const button=form.querySelector('button[type="submit"]');
  const message=document.getElementById("orderMessage");
-
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
  const address=document.getElementById("customerAddress").value.trim();
  const size=document.getElementById("orderSize").value;
  const qty=Number(document.getElementById("orderQty").value);
- const price=Number(chosenProduct.price);
 
- if(!name||!phone||!address||!size){
-  message.textContent="সব ঘর পূরণ করুন এবং সাইজ নির্বাচন করুন।";
+ if(name.length<2||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||!size){
+  message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";
   return;
  }
-
- const phoneDigits=phone.replace(/\D/g,"");
- if(phoneDigits.length<10||phoneDigits.length>15){
-  message.textContent="সঠিক মোবাইল নম্বর দিন।";
+ if(!Number.isInteger(qty)||qty<1){
+  message.textContent="সঠিক পরিমাণ দিন।";
   return;
  }
-
- if(!["M","L","XL","XXL"].includes(size)){
-  message.textContent="সঠিক সাইজ নির্বাচন করুন।";
-  return;
- }
-
- if(!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0){
-  message.textContent="সঠিক পরিমাণ ও মূল্য দিন।";
-  return;
- }
-
- if(Number.isFinite(Number(chosenProduct.stock)) &&
-    qty>Number(chosenProduct.stock)){
-  message.textContent="দুঃখিত, পর্যাপ্ত স্টক নেই।";
-  return;
- }
-
- const order={
-  customer_name:name,
-  phone:phone,
-  address:address,
-  product_id:chosenProduct.id,
-  product_name:chosenProduct.name,
-  size:size,
-  quantity:qty,
-  unit_price:price,
-  total:price*qty,
-  status:"new"
- };
 
  button.disabled=true;
+ message.style.color="";
  message.textContent="অর্ডার জমা হচ্ছে...";
-
  try{
-  const {error}=await db.from("orders").insert(order);
-
+  const {data,error}=await db.rpc("place_order",{
+   p_customer_name:name,
+   p_phone:phone,
+   p_address:address,
+   p_product_id:chosenProduct.id,
+   p_size:size,
+   p_quantity:qty
+  });
   if(error){
-   console.error("Order error:",error);
-   message.textContent="Database Error: "+error.message;
+   console.error("Order RPC error:",error);
+   message.textContent=error.message.includes("Insufficient stock")
+    ?"দুঃখিত, পর্যাপ্ত স্টক নেই।"
+    :error.message.includes("Product is unavailable")
+     ?"দুঃখিত, পণ্যটি এখন পাওয়া যাচ্ছে না।"
+     :"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।";
    return;
   }
-
-  message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! ZOVIK-এর পক্ষ থেকে ধন্যবাদ।";
   message.style.color="#d6b46a";
+  message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত");
   form.reset();
-
+  await loadProducts();
  }catch(error){
   console.error(error);
   message.textContent="সংযোগ সমস্যা হয়েছে। আবার চেষ্টা করুন।";
@@ -453,12 +260,11 @@ async function loadOrders(){
   item.className="orderrow";
   item.innerHTML=`<b>${safeText(o.customer_name)}</b>
    <p>পণ্য: ${safeText(o.product_name)} | সাইজ: ${safeText(o.size)}</p>
-   <p>ফোন: ${safeText(o.phone)}</p>
-   <p>ঠিকানা: ${safeText(o.address)}</p>
+   <p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p>
    <p>পরিমাণ: ${safeText(o.quantity)} | মোট: ৳${safeText(o.total)}</p>
    <p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
   const select=document.createElement("select");
-  ["new","confirmed","processing","shipped","delivered","cancelled"].forEach(s=>{
+  ["pending","new","confirmed","processing","shipped","delivered","cancelled"].forEach(s=>{
    const option=document.createElement("option");
    option.value=s;option.textContent=s;
    if(s===o.status)option.selected=true;
@@ -467,8 +273,10 @@ async function loadOrders(){
   const update=document.createElement("button");
   update.className="btn smallbtn";update.textContent="Update Status";
   update.onclick=async()=>{
+   update.disabled=true;
    const {error}=await db.from("orders").update({status:select.value}).eq("id",o.id);
    alert(error?"স্ট্যাটাস আপডেট হয়নি।":"স্ট্যাটাস আপডেট হয়েছে।");
+   update.disabled=false;
    if(!error)loadOrders();
   };
   item.append(select,update);
@@ -476,9 +284,7 @@ async function loadOrders(){
  });
 }
 document.getElementById("refreshOrders").onclick=loadOrders;
-document.getElementById("logout").onclick=async()=>{
- await db.auth.signOut();showLogin();
-};
+document.getElementById("logout").onclick=async()=>{await db.auth.signOut();showLogin();};
 loadProducts();
 checkAdmin();
 </script>
