@@ -23,9 +23,15 @@ nav a:hover{color:#fff}
 section{padding:38px 16px;max-width:1100px;margin:auto}
 h2{text-align:center;color:#e5bd63;letter-spacing:3px}
 .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:linear-gradient(145deg,#202020,#101010);border:1px solid #66501f;border-radius:8px;padding:16px;box-shadow:0 8px 22px #0008}
-.card img{width:100%;height:240px;object-fit:contain;background:#171717;border-radius:5px}
-.card h3{color:#f5d47f}
+.card{background:linear-gradient(145deg,#202020,#101010);border:1px solid #66501f;border-radius:10px;padding:12px;box-shadow:0 8px 22px #0008;display:flex;flex-direction:column;min-width:0;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:#d6b46a}
+.product-media{width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#29251d,#111 72%);border-radius:7px;border:1px solid #302818}
+.card img{display:block;width:100%;height:100%;object-fit:contain;padding:8px;border-radius:7px}
+.card h3{color:#f5d47f;font-size:17px;line-height:1.35;margin:14px 2px 6px}
+.card .muted{line-height:1.5;margin:5px 2px}
+.card .price{margin:10px 2px 4px}
+.card .stock-label{font-size:12px;letter-spacing:.4px}
+.card .orderButton{width:100%;margin-top:auto}
 .price{color:#f3cd70;font-size:20px;font-weight:bold}
 .muted{color:var(--muted);font-size:14px}
 .panel{background:#151515;padding:18px;border:1px solid #66501f;border-radius:8px;margin:14px auto;max-width:700px}
@@ -46,7 +52,7 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 .price-summary{background:#17130b;border:1px solid #66501f;border-radius:6px;padding:12px;margin:12px 0;color:#f4d17b;line-height:1.9}
 .contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .contact-links a{color:#f4d17b;border:1px solid #9d792e;padding:10px 14px;border-radius:4px;text-decoration:none}
-@media(max-width:600px){.brand-logo{width:105px;height:105px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.card img{height:210px}.product-placeholder{height:190px}}
+@media(max-width:600px){.brand-logo{width:105px;height:105px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px}.card h3{font-size:14px}.card .price{font-size:17px}.product-placeholder{height:100%;min-height:180px}.smallbtn{font-size:12px}}
 </style>
 </head>
 <body>
@@ -161,8 +167,8 @@ async function loadProducts(){
  data.forEach(p=>{
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
-  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
-  card.innerHTML=`${image}<h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.stock)<=0?"disabled":""}>${Number(p.stock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.stock)<=0?"disabled":""}>${Number(p.stock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
   card.querySelector("button").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
