@@ -195,13 +195,13 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   const {data,error}=await db.rpc("place_order",{p_customer_name:name,p_phone:phone,p_address:address,p_product_id:chosenProduct.id,p_size:size,p_quantity:qty,p_delivery_zone:deliveryZone});
   if(error){
    console.error("Order RPC error:",error);
-   message.textContent=error.message.includes("Insufficient stock")?"দুঃখিত, পর্যাপ্ত স্টক নেই।":error.message.includes("Product is unavailable")?"দুঃখিত, পণ্যটি এখন পাওয়া যাচ্ছে না।":"অর্ডার জমা হয়নি। আবার চেষ্টা করুন।";
+   message.textContent="অর্ডার জমা হয়নি: "+(error.message||"Unknown error")+" ["+(error.code||"no-code")+"]";
    return;
   }
   message.style.color="#d6b46a";
   message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত")+" | সর্বমোট: ৳"+(data?.total ?? "হিসাব করা হয়েছে");
   form.reset();await loadProducts();
- }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা হয়েছে। আবার চেষ্টা করুন।";}
+ }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা: "+(error?.message||String(error));}
  finally{button.disabled=false;}
 });
 
