@@ -138,7 +138,10 @@ function safeText(value){
 }
 function updateOrderPrice(){
  const zone=document.getElementById("deliveryZone").value;
- const qty=Math.max(1,Number(document.getElementById("orderQty").value)||1);
+ const qtyInput=document.getElementById("orderQty");
+ const stock=Number(chosenProduct?.stock);
+ if(Number.isFinite(stock)&&stock>0)qtyInput.max=String(stock);
+ const qty=Math.max(1,Number(qtyInput.value)||1);
  const subtotal=(Number(chosenProduct?.price)||0)*qty;
  const fee=DELIVERY_FEES[zone]??60;
  document.getElementById("priceSummary").innerHTML=`পণ্যের মূল্য: ৳${subtotal}<br>ডেলিভারি চার্জ: ৳${fee}<br><b>সর্বমোট: ৳${subtotal+fee}</b>`;
@@ -178,6 +181,19 @@ function openOrder(product){
  document.getElementById("orderMessage").textContent="";
  document.getElementById("orderMessage").style.color="";
  document.getElementById("orderForm").reset();
+ const sizeSelect=document.getElementById("orderSize");
+ const availableSizes=Array.isArray(product.sizes)?product.sizes.map(v=>String(v).trim()).filter(Boolean):[];
+ const sizes=availableSizes.length?availableSizes:["M","L","XL","XXL"];
+ sizeSelect.innerHTML='<option value="">সাইজ নির্বাচন করুন</option>';
+ sizes.forEach(size=>{
+  const option=document.createElement("option");
+  option.value=size;option.textContent=size;sizeSelect.appendChild(option);
+ });
+ const qtyInput=document.getElementById("orderQty");
+ const stock=Number(product.stock);
+ qtyInput.min="1";
+ if(Number.isFinite(stock)&&stock>0){qtyInput.max=String(stock);qtyInput.value="1";}
+ else{qtyInput.removeAttribute("max");}
  updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
 }
@@ -196,6 +212,9 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  const deliveryZone=document.getElementById("deliveryZone").value;
  if(name.length<2||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||!size){message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";return;}
  if(!Number.isInteger(qty)||qty<1){message.textContent="সঠিক পরিমাণ দিন।";return;}
+ const availableStock=Number(chosenProduct.stock);
+ if(!Number.isFinite(availableStock)||availableStock<1||qty>availableStock){message.textContent="দুঃখিত, নির্বাচিত পরিমাণের জন্য পর্যাপ্ত স্টক নেই।";return;}
+ if(!Array.isArray(chosenProduct.sizes)||!chosenProduct.sizes.map(v=>String(v)).includes(size)){message.textContent="এই পণ্যের জন্য সাইজটি পাওয়া যাচ্ছে না।";return;}
  button.disabled=true;message.style.color="";message.textContent="অর্ডার জমা হচ্ছে...";
  try{
   const {data,error}=await db.rpc("place_order",{p_customer_name:name,p_phone:phone,p_address:address,p_product_id:chosenProduct.id,p_size:size,p_quantity:qty,p_delivery_zone:deliveryZone});
