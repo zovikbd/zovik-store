@@ -235,7 +235,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   message.style.color="#d6b46a";
   message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত")+" | সর্বমোট: ৳"+(data?.total ?? "হিসাব করা হয়েছে");
   button.dataset.submitted="true";button.disabled=true;button.textContent="ORDER RECEIVED";
-  form.reset();await loadProducts();
+  form.reset();loadProducts().catch(error=>console.error("ZOVIK product refresh error:",error));
  }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা: "+(error?.message||String(error));}
  finally{orderSubmitting=false;if(button.dataset.submitted!=="true")button.disabled=false;}
 });
