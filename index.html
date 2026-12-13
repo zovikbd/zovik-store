@@ -133,6 +133,7 @@ const SUPABASE_KEY = "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let chosenProduct = null;
 let currentAdmin = null;
+let orderSubmitting = false;
 const DELIVERY_FEES={dhaka:60,sub_dhaka:80,outside_dhaka:120};
 
 function safeText(value){
@@ -180,6 +181,7 @@ async function loadProducts(){
  });
 }
 function openOrder(product){
+ if(orderSubmitting)return;
  chosenProduct=product;
  const submitButton=document.querySelector('#orderForm button[type="submit"]');
  submitButton.disabled=false;submitButton.textContent="CONFIRM ORDER";delete submitButton.dataset.submitted;
@@ -205,10 +207,10 @@ function openOrder(product){
 }
 document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
 document.getElementById("deliveryZone").addEventListener("change",updateOrderPrice);
-document.getElementById("closeOrder").onclick=()=>document.getElementById("orderModal").classList.add("hidden");
+document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting)document.getElementById("orderModal").classList.add("hidden");};
 
 document.getElementById("orderForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!chosenProduct)return;
+ e.preventDefault();if(!chosenProduct||orderSubmitting)return;
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),message=document.getElementById("orderMessage");
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
@@ -222,7 +224,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  if(!Number.isFinite(availableStock)||availableStock<1||qty>availableStock){message.textContent="দুঃখিত, নির্বাচিত পরিমাণের জন্য পর্যাপ্ত স্টক নেই।";return;}
  const allowedSizes=Array.isArray(chosenProduct.sizes)&&chosenProduct.sizes.length?chosenProduct.sizes.map(v=>String(v).trim()):["M","L","XL","XXL"];
  if(!allowedSizes.includes(size)){message.textContent="এই পণ্যের জন্য সাইজটি পাওয়া যাচ্ছে না।";return;}
- button.disabled=true;message.style.color="";message.textContent="অর্ডার জমা হচ্ছে...";
+ orderSubmitting=true;button.disabled=true;message.style.color="";message.textContent="অর্ডার জমা হচ্ছে...";
  try{
   const {data,error}=await db.rpc("place_order",{p_customer_name:name,p_phone:phone,p_address:address,p_product_id:chosenProduct.id,p_size:size,p_quantity:qty,p_delivery_zone:deliveryZone});
   if(error){
@@ -235,7 +237,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   button.dataset.submitted="true";button.disabled=true;button.textContent="ORDER RECEIVED";
   form.reset();await loadProducts();
  }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা: "+(error?.message||String(error));}
- finally{if(button.dataset.submitted!=="true")button.disabled=false;}
+ finally{orderSubmitting=false;if(button.dataset.submitted!=="true")button.disabled=false;}
 });
 
 async function checkAdmin(){
