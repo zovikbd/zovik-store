@@ -251,9 +251,17 @@ function showLogin(){document.getElementById("loginPanel").classList.remove("hid
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const msg=document.getElementById("loginMessage");msg.textContent="লগইন হচ্ছে...";
  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent="লগইন হয়নি। ইমেইল বা পাসওয়ার্ড পরীক্ষা করুন।";return;}
- await checkAdmin();if(!currentAdmin)msg.textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";else msg.textContent="";
+ const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
+ try{
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error){msg.textContent="লগইন হয়নি। ইমেইল বা পাসওয়ার্ড পরীক্ষা করুন।";return;}
+  await checkAdmin();
+  if(!currentAdmin)msg.textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";
+  else msg.textContent="";
+ }catch(error){
+  console.error("ZOVIK admin login error:",error);
+  msg.textContent="লগইন সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
+ }finally{if(submit)submit.disabled=false;}
 });
 async function loadOrders(){
  const box=document.getElementById("ordersList");box.textContent="অর্ডার লোড হচ্ছে...";
