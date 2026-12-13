@@ -145,7 +145,7 @@ function updateOrderPrice(){
  const zone=document.getElementById("deliveryZone").value;
  const qtyInput=document.getElementById("orderQty");
  const stock=Number(chosenProduct?.stock);
- if(Number.isFinite(stock)&&stock>0)qtyInput.max=String(stock);
+ if(Number.isFinite(stock)&&stock>0)qtyInput.max=String(Math.min(10,stock));
  const qty=Math.max(1,Number(qtyInput.value)||1);
  const subtotal=(Number(chosenProduct?.price)||0)*qty;
  const fee=DELIVERY_FEES[zone]??60;
@@ -200,7 +200,7 @@ function openOrder(product){
  const qtyInput=document.getElementById("orderQty");
  const stock=Number(product.stock);
  qtyInput.min="1";
- if(Number.isFinite(stock)&&stock>0){qtyInput.max=String(stock);qtyInput.value="1";}
+ if(Number.isFinite(stock)&&stock>0){qtyInput.max=String(Math.min(10,stock));qtyInput.value="1";}
  else{qtyInput.removeAttribute("max");}
  updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
@@ -218,8 +218,8 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  const size=document.getElementById("orderSize").value;
  const qty=Number(document.getElementById("orderQty").value);
  const deliveryZone=document.getElementById("deliveryZone").value;
- if(name.length<2||name.length>100||phone.length>24||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||address.length>500||!size){message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";return;}
- if(!Number.isInteger(qty)||qty<1){message.textContent="সঠিক পরিমাণ দিন।";return;}
+ if(name.length<2||name.length>100||phone.length>24||!/^[+0-9().\s-]+$/.test(phone)||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||address.length>500||!size){message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";return;}
+ if(!Number.isInteger(qty)||qty<1||qty>10){message.textContent="একটি অর্ডারে ১ থেকে ১০টি পণ্য নেওয়া যাবে।";return;}
  const availableStock=Number(chosenProduct.stock);
  if(!Number.isFinite(availableStock)||availableStock<1||qty>availableStock){message.textContent="দুঃখিত, নির্বাচিত পরিমাণের জন্য পর্যাপ্ত স্টক নেই।";return;}
  const allowedSizes=Array.isArray(chosenProduct.sizes)&&chosenProduct.sizes.length?chosenProduct.sizes.map(v=>String(v).trim()):["M","L","XL","XXL"];
