@@ -17,6 +17,10 @@ nav a{color:#f4d17b;text-decoration:none;font-size:14px;font-weight:bold;letter-
 nav a:hover{color:#fff}
 .hero{background:#050505;padding:0;min-height:0;border-bottom:1px solid #9d792e;text-align:center}
 .hero-banner{display:block;width:100%;height:auto;object-fit:contain}
+.hero-fallback{display:none;min-height:250px;padding:58px 18px 48px;background:radial-gradient(ellipse at 50% 35%,#3a2c12 0%,#17130b 42%,#050505 78%);text-align:center}
+.hero-fallback strong{display:block;color:#f1d17b;font-family:Georgia,serif;font-size:clamp(38px,8vw,68px);letter-spacing:12px;text-shadow:0 4px 22px #000}
+.hero-fallback span{display:block;margin-top:12px;color:#d5c49a;font-size:11px;letter-spacing:4px}
+.hero-fallback p{color:#b9a77d;font-size:13px;letter-spacing:1px;margin:18px 0 0}
 .hero-action{text-align:center;padding:24px 12px;background:linear-gradient(180deg,#080808,#17130b)}
 .btn{background:linear-gradient(135deg,#ffe49a,#c18b24,#f5d477);color:#100d06;border:1px solid #ffe49a;border-radius:4px;padding:13px 23px;font-weight:bold;cursor:pointer}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -26,7 +30,7 @@ h2{text-align:center;color:#e5bd63;letter-spacing:3px}
 .card{background:linear-gradient(145deg,#202020,#101010);border:1px solid #66501f;border-radius:10px;padding:12px;box-shadow:0 8px 22px #0008;display:flex;flex-direction:column;min-width:0;transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-3px);border-color:#d6b46a}
 .product-media{width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#29251d,#111 72%);border-radius:7px;border:1px solid #302818}
-.card img{display:block;width:100%;height:100%;object-fit:contain;padding:8px;border-radius:7px}
+.card img{display:block;width:100%;height:100%;object-fit:contain;padding:2px;border-radius:7px;transition:transform .25s ease}.card:hover img{transform:scale(1.025)}
 .card h3{color:#f5d47f;font-size:17px;line-height:1.35;margin:14px 2px 6px}
 .card .muted{line-height:1.5;margin:5px 2px}
 .card .price{margin:10px 2px 4px}
@@ -52,7 +56,7 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 .price-summary{background:#17130b;border:1px solid #66501f;border-radius:6px;padding:12px;margin:12px 0;color:#f4d17b;line-height:1.9}
 .contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .contact-links a{color:#f4d17b;border:1px solid #9d792e;padding:10px 14px;border-radius:4px;text-decoration:none}
-@media(max-width:600px){.brand-logo{width:105px;height:105px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px}.card h3{font-size:14px}.card .price{font-size:17px}.product-placeholder{height:100%;min-height:180px}.smallbtn{font-size:12px}}
+@media(max-width:600px){.brand-logo{width:105px;height:105px}.hero-fallback{min-height:210px;padding:48px 14px 38px}.hero-fallback strong{letter-spacing:8px}.hero-fallback span{letter-spacing:3px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px}.card h3{font-size:14px}.card .price{font-size:17px}.product-placeholder{height:100%;min-height:180px}.smallbtn{font-size:12px}}
 </style>
 </head>
 <body>
@@ -61,7 +65,7 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 <a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#admin">Admin</a>
 </nav>
 <div class="hero" id="home">
-<img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none'">
+<img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="hero-fallback" aria-label="ZOVIK Premium Men's Fashion"><strong>ZOVIK</strong><span>PREMIUM MEN'S FASHION</span><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p></div>
 <div class="hero-action"><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
 </div>
 <section id="shop">
