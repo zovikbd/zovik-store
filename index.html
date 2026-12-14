@@ -318,6 +318,22 @@ footer p{margin:8px 0 0}
 /* Keep the expanded navigation usable on narrow phones */
 nav{flex-wrap:wrap;row-gap:8px}
 @media(max-width:700px){nav{justify-content:center;column-gap:12px;padding:10px 7px}nav a{font-size:9px;letter-spacing:.8px}}
+
+
+/* Final mobile image consistency: show the complete garment without zoom-cropping */
+#shop .product-media{display:flex;align-items:center;justify-content:center;overflow:hidden;background:#12110f;aspect-ratio:1/1.04}
+#shop .product-media img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:5px;transform:none;transition:transform .2s}
+#shop .card:hover .product-media img{transform:scale(1.02)}
+@media(max-width:700px){
+ #shop .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #shop .product-media{aspect-ratio:1/1.04}
+ #shop .product-media img{padding:4px;transform:none}
+ #shop .card:hover .product-media img{transform:scale(1.01)}
+}
+@media(max-width:360px){
+ #shop .products{grid-template-columns:1fr}
+ #shop .product-media{aspect-ratio:1/1.02}
+}
 </style>
 </head>
 <body>
