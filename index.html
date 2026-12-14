@@ -314,6 +314,10 @@ footer p{margin:8px 0 0}
  .details-actions{gap:5px}
 }
 
+
+/* Keep the expanded navigation usable on narrow phones */
+nav{flex-wrap:wrap;row-gap:8px}
+@media(max-width:700px){nav{justify-content:center;column-gap:12px;padding:10px 7px}nav a{font-size:9px;letter-spacing:.8px}}
 </style>
 </head>
 <body>
