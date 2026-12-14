@@ -289,12 +289,37 @@ footer p{margin:8px 0 0}
  .catalog-tools{grid-template-columns:1fr}
 }
 
+
+/* Cart and size guide compact UI */
+.details-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.details-actions .btn{grid-column:1/-1}
+#detailsAddCart,#detailsSizeGuide{margin:0}
+.cart-dialog{max-width:650px}
+.cart-items{display:grid;gap:9px}
+.cart-line{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px 34px;align-items:center;gap:7px;padding:9px;border:1px solid #40331d;background:#15130f;border-radius:5px}
+.cart-line strong{display:block;color:#f2dca3;font-size:13px}
+.cart-line small{color:#b8b2a7;font-size:11px}
+.cart-line select,.cart-line input{padding:7px 5px;font-size:12px;min-width:0}
+.cart-remove{border:1px solid #8b6037;background:#24140e;color:#f1c6a3;border-radius:4px;padding:7px;cursor:pointer}
+.size-guide-grid{display:grid;gap:8px;margin:12px 0}
+.size-guide-grid div{display:grid;gap:3px;padding:9px;border:1px solid #40331d;border-radius:4px}
+.size-guide-grid b{color:var(--gold2);font-size:13px}
+.size-guide-grid span{color:#c8c1b4;font-size:12px}
+#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px}
+@media(max-width:700px){
+ .cart-line{grid-template-columns:minmax(0,1fr) 72px 58px 30px;gap:5px;padding:7px}
+ .cart-line strong{font-size:11px}
+ .cart-line small{font-size:10px}
+ .cart-line select,.cart-line input{font-size:11px;padding:6px 3px}
+ .details-actions{gap:5px}
+}
+
 </style>
 </head>
 <body>
 
 <nav>
-<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a>
+<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><a href="#" id="openCartLink">Cart (<span id="cartCount">0</span>)</a>
 </nav>
 <div class="hero" id="home">
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
@@ -429,7 +454,26 @@ footer p{margin:8px 0 0}
  <p id="detailsPrice" class="price"></p>
  <p id="detailsSizes" class="muted"></p>
  <p id="detailsStock" class="muted"></p>
- <button type="button" id="detailsOrder" class="btn">ORDER NOW</button>
+ <div class="details-actions"><button type="button" id="detailsAddCart" class="detailsButton">ADD TO CART</button><button type="button" id="detailsSizeGuide" class="detailsButton">SIZE GUIDE</button><button type="button" id="detailsOrder" class="btn">ORDER NOW</button></div>
+</dialog>
+<dialog id="sizeChartDialog" class="image-viewer" aria-label="Size guide">
+ <button type="button" id="closeSizeChart" class="viewer-close" aria-label="বন্ধ করুন">×</button>
+ <h2>SIZE GUIDE</h2>
+ <p class="muted">পণ্যের পেজে যে সাইজগুলো দেখানো আছে, সেগুলোই ওই পণ্যের জন্য প্রযোজ্য।</p>
+ <div class="size-guide-grid">
+  <div><b>Chest / বুক</b><span>বুকের সবচেয়ে চওড়া অংশের চারপাশ মাপুন।</span></div>
+  <div><b>Length / লম্বা</b><span>কাঁধের সর্বোচ্চ অংশ থেকে পোশাকের নিচ পর্যন্ত মাপুন।</span></div>
+  <div><b>Shoulder / কাঁধ</b><span>এক কাঁধের সেলাই থেকে অন্য কাঁধের সেলাই পর্যন্ত মাপুন।</span></div>
+ </div>
+ <p class="muted">গুরুত্বপূর্ণ: প্রতিটি পোশাকের প্রকৃত সেন্টিমিটার মাপ এখনো সরবরাহকারীর কাছ থেকে যাচাই করা হয়নি। তাই ভুল মাপ প্রকাশ না করে আপাতত মাপ নেওয়ার নিয়ম দেওয়া হলো। সঠিক garment measurements পাওয়া গেলে সংখ্যাসহ চার্ট যোগ করা হবে।</p>
+</dialog>
+<dialog id="cartDialog" class="image-viewer cart-dialog" aria-label="Shopping cart">
+ <button type="button" id="closeCart" class="viewer-close" aria-label="বন্ধ করুন">×</button>
+ <h2>SHOPPING CART</h2>
+ <div id="cartItems" class="cart-items"></div>
+ <div id="cartSummary" class="price-summary">আপনার কার্ট খালি।</div>
+ <p id="cartMessage" class="muted" aria-live="polite"></p>
+ <button type="button" id="cartCheckout" class="btn" disabled>PROCEED TO CHECKOUT</button>
 </dialog>
 <dialog id="imageViewer" class="image-viewer" aria-label="পণ্যের ছবি বড় করে দেখা"><button type="button" id="closeImageViewer" class="viewer-close" aria-label="বন্ধ করুন">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></dialog>
 <div id="orderModal" class="hidden">
@@ -487,6 +531,7 @@ if (SAFE_TEST_MODE) {
  document.body.prepend(testNotice);
 }
 let chosenProduct = null;
+const shoppingCart=[];
 let currentAdmin = null;
 let orderSubmitting = false;
 let testOrderStatus = "confirmed";
@@ -538,13 +583,16 @@ async function loadProducts(){
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>ADD TO CART</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
   card.querySelector(".detailsButton").addEventListener("click",()=>{
    document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
    document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
    document.getElementById("detailsPrice").textContent="মূল্য: ৳"+p.price;
    document.getElementById("detailsSizes").textContent="সাইজ: "+(Array.isArray(p.sizes)&&p.sizes.length?p.sizes.join(", "):"তথ্য পাওয়া যায়নি");
    document.getElementById("detailsStock").textContent=Number(p.availableStock)>0?"স্টক আছে: "+p.availableStock:"বর্তমানে স্টকে নেই";
+   document.getElementById("detailsAddCart").disabled=Number(p.availableStock)<=0;
+   document.getElementById("detailsAddCart").onclick=()=>{addToCart(p);document.getElementById("productDetails").close();};
+   document.getElementById("detailsSizeGuide").onclick=()=>document.getElementById("sizeChartDialog").showModal();
    const detailOrder=document.getElementById("detailsOrder");
    detailOrder.disabled=Number(p.availableStock)<=0;
    detailOrder.onclick=()=>{document.getElementById("productDetails").close();openOrder(p);};
@@ -552,9 +600,50 @@ async function loadProducts(){
   });
   const photo=card.querySelector(".product-media img[role=\"button\"]");
   if(photo){const showPhoto=()=>{if(!photo.naturalWidth)return;document.getElementById("viewerImage").src=photo.src;document.getElementById("viewerImage").alt=p.name;document.getElementById("viewerCaption").textContent=p.name;document.getElementById("imageViewer").showModal();};photo.addEventListener("click",showPhoto);photo.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showPhoto();}});}
+  card.querySelector(".addCartButton").addEventListener("click",()=>addToCart(p));
   card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
+function addToCart(product){
+ if(!product||Number(product.availableStock)<=0)return;
+ const sizes=Array.isArray(product.sizes)&&product.sizes.length?product.sizes.map(v=>String(v).trim()).filter(Boolean):["M","L","XL","XXL"];
+ const size=sizes[0]||"M";
+ const existing=shoppingCart.find(item=>item.product.id===product.id&&item.size===size);
+ if(existing){if(existing.quantity<Math.min(10,Number(product.availableStock)))existing.quantity++;}
+ else shoppingCart.push({product,size,quantity:1});
+ renderCart();
+}
+function renderCart(){
+ const box=document.getElementById("cartItems"),summary=document.getElementById("cartSummary"),checkout=document.getElementById("cartCheckout");
+ const count=shoppingCart.reduce((sum,item)=>sum+item.quantity,0);
+ document.getElementById("cartCount").textContent=String(count);
+ box.innerHTML="";
+ if(!shoppingCart.length){summary.textContent="আপনার কার্ট খালি।";checkout.disabled=true;return;}
+ shoppingCart.forEach((item,index)=>{
+  const sizes=Array.isArray(item.product.sizes)&&item.product.sizes.length?item.product.sizes.map(v=>String(v).trim()).filter(Boolean):["M","L","XL","XXL"];
+  const line=document.createElement("div");line.className="cart-line";
+  const info=document.createElement("div");
+  info.innerHTML="<strong>"+safeText(item.product.name)+"</strong><small>৳"+safeText(item.product.price)+" · স্টক "+safeText(item.product.availableStock)+"</small>";
+  const size=document.createElement("select");size.setAttribute("aria-label","সাইজ");
+  sizes.forEach(value=>{const opt=document.createElement("option");opt.value=value;opt.textContent=value;opt.selected=value===item.size;size.appendChild(opt);});
+  size.addEventListener("change",()=>{const duplicate=shoppingCart.find((x,i)=>i!==index&&x.product.id===item.product.id&&x.size===size.value);if(duplicate){duplicate.quantity=Math.min(10,duplicate.quantity+item.quantity);shoppingCart.splice(index,1);}else item.size=size.value;renderCart();});
+  const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max=String(Math.min(10,Number(item.product.availableStock)||1));qty.value=String(item.quantity);qty.setAttribute("aria-label","পরিমাণ");
+  qty.addEventListener("change",()=>{item.quantity=Math.max(1,Math.min(Number(qty.max),Math.floor(Number(qty.value)||1)));renderCart();});
+  const remove=document.createElement("button");remove.type="button";remove.className="cart-remove";remove.textContent="×";remove.setAttribute("aria-label","পণ্য সরান");remove.addEventListener("click",()=>{shoppingCart.splice(index,1);renderCart();});
+  line.append(info,size,qty,remove);box.appendChild(line);
+ });
+ const subtotal=shoppingCart.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
+ summary.innerHTML="পণ্য: "+count+" টি<br>সাবটোটাল: ৳"+subtotal+"<br><small>ডেলিভারি চার্জ checkout-এ যোগ হবে।</small>";
+ checkout.disabled=false;
+}
+document.getElementById("openCartLink").addEventListener("click",e=>{e.preventDefault();renderCart();document.getElementById("cartDialog").showModal();});
+document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartDialog").close());
+document.getElementById("closeSizeChart").addEventListener("click",()=>document.getElementById("sizeChartDialog").close());
+document.getElementById("cartCheckout").addEventListener("click",()=>{
+ if(shoppingCart.length!==1){document.getElementById("cartMessage").textContent="একাধিক পণ্যের একক অর্ডার এখনো চালু হয়নি। নিরাপদ একসঙ্গে checkout-এর জন্য ডাটাবেসের atomic multi-item ব্যবস্থা ও অ্যাডমিন যাচাই প্রয়োজন।";return;}
+ const item=shoppingCart[0];document.getElementById("cartDialog").close();openOrder(item.product);
+ document.getElementById("orderSize").value=item.size;document.getElementById("orderQty").value=String(item.quantity);updateOrderPrice();
+});
 function openOrder(product){
  if(orderSubmitting)return;
  chosenProduct=product;
@@ -635,6 +724,8 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   message.style.color="#d6b46a";
   message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত")+" | সর্বমোট: ৳"+(data?.total ?? "হিসাব করা হয়েছে");
   button.dataset.submitted="true";button.disabled=true;button.textContent="ORDER RECEIVED";
+  const cartIndex=shoppingCart.findIndex(item=>item.product.id===chosenProduct.id&&item.size===size);
+  if(cartIndex>=0){shoppingCart.splice(cartIndex,1);renderCart();}
   form.reset();loadProducts().catch(error=>console.error("ZOVIK product refresh error:",error));
  }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা: "+(error?.message||String(error));}
  finally{orderSubmitting=false;if(button.dataset.submitted!=="true"&&button.dataset.tested!=="true")button.disabled=false;}
