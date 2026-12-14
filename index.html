@@ -360,7 +360,7 @@ function getProductImage(product){
 async function loadProducts(){
  const box=document.getElementById("products");
  const msg=document.getElementById("shopMessage");
- const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock").eq("active",true).order("created_at",{ascending:false});
+ const {data,error}=await db.rpc("get_storefront_products");
  if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";
  const availableProducts=(data || []).filter(p=>Number(p.stock)>0);
