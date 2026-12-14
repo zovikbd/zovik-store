@@ -129,6 +129,23 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
   .card:hover .product-media img{transform:scale(1.37)}
 }
 
+
+/* Compact product-card information layout */
+.products{align-items:start}
+.card{align-self:start;height:auto}
+.card h3{min-height:0;line-height:1.25;margin:8px 2px 2px}
+.card .muted{min-height:0;line-height:1.35;margin:3px 2px}
+.card .price{line-height:1.2;margin:6px 2px 2px}
+.card .stock-label{min-height:0;margin:4px 2px 0}
+.card .orderButton{margin-top:8px;min-height:42px}
+@media(max-width:700px){
+ .card h3{min-height:0;line-height:1.25;margin:8px 2px 2px;font-size:clamp(14px,3.8vw,16px)}
+ .card .muted{min-height:0;line-height:1.35;margin:3px 2px;font-size:11px}
+ .card .price{margin:6px 2px 2px;font-size:18px}
+ .card .stock-label{min-height:0;margin:4px 2px 0;font-size:10px}
+ .card .orderButton{margin-top:8px;min-height:40px;padding:10px 5px;font-size:10px;letter-spacing:1px}
+}
+
 </style>
 </head>
 <body>
