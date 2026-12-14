@@ -242,6 +242,11 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 .image-viewer p{text-align:center;color:#f2dca3;margin:10px 0 0}
 .viewer-close{position:absolute;top:7px;right:9px;width:36px;height:36px;border:1px solid #9c7b3c;border-radius:50%;background:#211b10;color:#f2dca3;font-size:24px;cursor:pointer}
 .product-media img[role="button"]{cursor:zoom-in}
+.catalog-tools{display:grid;grid-template-columns:1fr minmax(130px,190px);gap:10px;max-width:720px;margin:0 auto 18px}
+.catalog-tools input,.catalog-tools select{min-width:0}
+.detailsButton{width:100%;margin-top:7px;min-height:36px;padding:8px 5px;background:transparent;color:var(--gold2);border:1px solid #806632;border-radius:4px;font-size:10px;letter-spacing:.6px;cursor:pointer}
+.detailsButton:hover{background:#211b10}
+@media(max-width:420px){.catalog-tools{grid-template-columns:1fr}.catalog-tools input,.catalog-tools select{font-size:13px;padding:11px}}
 </style>
 </head>
 <body>
@@ -256,8 +261,22 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 </div>
 <section id="shop">
 <h2>OUR COLLECTION</h2>
+<div class="catalog-tools" aria-label="পণ্য খুঁজুন">
+ <input id="productSearch" type="search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." aria-label="পণ্য খুঁজুন">
+ <select id="categoryFilter" aria-label="ক্যাটাগরি নির্বাচন">
+  <option value="all">সব ক্যাটাগরি</option><option value="tshirt">T-Shirt</option><option value="polo">Polo</option><option value="shirt">Shirt</option><option value="trouser">Trouser</option>
+ </select>
+</div>
 <p class="notice" id="shopMessage">পণ্য লোড হচ্ছে...</p>
 <div class="products" id="products"></div>
+</section>
+<section id="about">
+<h2>ABOUT ZOVIK</h2>
+<div class="panel">
+ <p><b style="color:var(--gold2)">ZOVIK — Premium Men's Fashion</b></p>
+ <p class="muted">ZOVIK হলো পুরুষদের দৈনন্দিন পোশাকের একটি অনলাইন ফ্যাশন স্টোর। আমাদের লক্ষ্য হলো পণ্যের বিবরণ, মূল্য, সাইজ, স্টক ও ডেলিভারি তথ্য পরিষ্কারভাবে দেখিয়ে সহজে অর্ডার করার সুযোগ দেওয়া।</p>
+ <p class="muted">পণ্যের প্রাপ্যতা ও অর্ডার নিশ্চিতকরণ স্টকের ওপর নির্ভরশীল। কোনো প্রশ্ন থাকলে অর্ডারের আগে WhatsApp-এ যোগাযোগ করুন।</p>
+</div>
 </section>
 <section id="contact">
 <h2>CONTACT ZOVIK</h2>
@@ -332,7 +351,44 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 <div id="ordersList" class="orderbox"></div><h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
 </div>
 </section>
-<footer>© 2026 ZOVIK. All Rights Reserved.</footer>
+<section id="privacy">
+<h2>PRIVACY POLICY</h2>
+<div class="panel">
+ <p class="muted">ZOVIK অর্ডার পরিচালনার জন্য ক্রেতার নাম, ফোন নম্বর, ডেলিভারি ঠিকানা, পণ্যের পছন্দ, সাইজ ও অর্ডার-সংক্রান্ত তথ্য সংগ্রহ করে।</p>
+ <p class="muted">এই তথ্য অর্ডার নিশ্চিত করা, কুরিয়ারে পাঠানো, ডেলিভারি সমন্বয়, গ্রাহক সহায়তা, জালিয়াতি প্রতিরোধ এবং প্রয়োজনীয় ব্যবসায়িক রেকর্ড রাখার কাজে ব্যবহার হতে পারে।</p>
+ <p class="muted">ডেলিভারির প্রয়োজনে প্রাসঙ্গিক তথ্য কুরিয়ার সেবাদাতার সঙ্গে শেয়ার করা হতে পারে। ZOVIK গ্রাহকের ব্যক্তিগত তথ্য বিক্রি করার উদ্দেশ্যে সংগ্রহ করে না।</p>
+ <p class="muted">অ্যাকাউন্ট ও অর্ডার তথ্য সুরক্ষিত রাখার জন্য যুক্তিসঙ্গত ব্যবস্থা নেওয়া হয়। তবে ইন্টারনেটে কোনো তথ্য আদান-প্রদান শতভাগ ঝুঁকিমুক্ত বলে নিশ্চয়তা দেওয়া যায় না।</p>
+ <p class="muted">তথ্য-সংক্রান্ত প্রশ্ন বা সহায়তার জন্য WhatsApp: 01929335991।</p>
+</div>
+</section>
+<section id="terms">
+<h2>TERMS & CONDITIONS</h2>
+<div class="panel">
+ <ul class="muted">
+  <li>ওয়েবসাইটে প্রদর্শিত পণ্যের মূল্য বাংলাদেশি টাকা (৳) হিসেবে দেখানো হয়।</li>
+  <li>অর্ডার জমা দেওয়া মানেই অর্ডার নিশ্চিত হওয়া নয়; স্টক ও অর্ডারের তথ্য যাচাই করে নিশ্চিত করা হবে।</li>
+  <li>বর্তমানে পেমেন্ট পদ্ধতি Cash on Delivery (COD)। পণ্য হাতে পাওয়ার পর কুরিয়ার প্রতিনিধিকে মূল্য দিতে হবে।</li>
+  <li>ডেলিভারি চার্জ নির্বাচিত এলাকার ভিত্তিতে অর্ডারের সময় দেখানো হবে। কুরিয়ারের পরিস্থিতিতে আনুমানিক ডেলিভারি সময় পরিবর্তিত হতে পারে।</li>
+  <li>সাইজ পরিবর্তন, ভুল বা ত্রুটিপূর্ণ পণ্যের ক্ষেত্রে Return & Exchange Policy প্রযোজ্য।</li>
+  <li>পণ্যের ছবি ও স্ক্রিনের রঙের কারণে বাস্তব পণ্যের রঙে সামান্য পার্থক্য হতে পারে।</li>
+  <li>অর্ডার-সংক্রান্ত সমস্যা হলে পণ্য ফেরত পাঠানোর আগে WhatsApp-এ যোগাযোগ করতে হবে।</li>
+ </ul>
+ <p class="muted">এই শর্তাবলি ও নীতিমালা প্রকাশের আগে ব্যবসার দায়িত্বপ্রাপ্ত প্রাপ্তবয়স্ক ব্যক্তির মাধ্যমে স্থানীয় প্রযোজ্য আইন ও ব্যবসার বাস্তব প্রক্রিয়ার সঙ্গে মিলিয়ে নেওয়া উচিত।</p>
+</div>
+</section>
+<footer>
+ © 2026 ZOVIK. All Rights Reserved.
+ <p><a href="#about" style="color:var(--gold2)">About</a> · <a href="#privacy" style="color:var(--gold2)">Privacy Policy</a> · <a href="#terms" style="color:var(--gold2)">Terms & Conditions</a> · <a href="#returns" style="color:var(--gold2)">Return & Exchange</a></p>
+</footer>
+<dialog id="productDetails" class="image-viewer" aria-label="পণ্যের বিস্তারিত">
+ <button type="button" id="closeProductDetails" class="viewer-close" aria-label="বন্ধ করুন">×</button>
+ <h2 id="detailsName">পণ্যের বিস্তারিত</h2>
+ <p id="detailsDescription" class="muted"></p>
+ <p id="detailsPrice" class="price"></p>
+ <p id="detailsSizes" class="muted"></p>
+ <p id="detailsStock" class="muted"></p>
+ <button type="button" id="detailsOrder" class="btn">ORDER NOW</button>
+</dialog>
 <dialog id="imageViewer" class="image-viewer" aria-label="পণ্যের ছবি বড় করে দেখা"><button type="button" id="closeImageViewer" class="viewer-close" aria-label="বন্ধ করুন">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></dialog>
 <div id="orderModal" class="hidden">
 <div class="panel" style="margin:30px auto">
@@ -437,7 +493,21 @@ async function loadProducts(){
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
+  const pname=String(p.name||"").toLowerCase();
+  card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
+  card.querySelector(".detailsButton").addEventListener("click",()=>{
+   document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
+   document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
+   document.getElementById("detailsPrice").textContent="মূল্য: ৳"+p.price;
+   document.getElementById("detailsSizes").textContent="সাইজ: "+(Array.isArray(p.sizes)&&p.sizes.length?p.sizes.join(", "):"তথ্য পাওয়া যায়নি");
+   document.getElementById("detailsStock").textContent=Number(p.availableStock)>0?"স্টক আছে: "+p.availableStock:"বর্তমানে স্টকে নেই";
+   const detailOrder=document.getElementById("detailsOrder");
+   detailOrder.disabled=Number(p.availableStock)<=0;
+   detailOrder.onclick=()=>{document.getElementById("productDetails").close();openOrder(p);};
+   document.getElementById("productDetails").showModal();
+  });
   const photo=card.querySelector(".product-media img[role=\"button\"]");
   if(photo){const showPhoto=()=>{if(!photo.naturalWidth)return;document.getElementById("viewerImage").src=photo.src;document.getElementById("viewerImage").alt=p.name;document.getElementById("viewerCaption").textContent=p.name;document.getElementById("imageViewer").showModal();};photo.addEventListener("click",showPhoto);photo.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showPhoto();}});}
   card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
@@ -468,6 +538,22 @@ function openOrder(product){
  updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
 }
+document.getElementById("productSearch").addEventListener("input",applyCatalogFilters);
+document.getElementById("categoryFilter").addEventListener("change",applyCatalogFilters);
+function applyCatalogFilters(){
+ const term=document.getElementById("productSearch").value.trim().toLowerCase();
+ const category=document.getElementById("categoryFilter").value;
+ let visible=0;
+ document.querySelectorAll("#products .card").forEach(card=>{
+  const show=card.dataset.search.includes(term)&&(category==="all"||card.dataset.category===category);
+  card.hidden=!show;if(show)visible++;
+ });
+ const msg=document.getElementById("shopMessage");
+ if(!visible)msg.textContent="আপনার খোঁজের সঙ্গে মেলে এমন কোনো পণ্য পাওয়া যায়নি।";
+ else msg.textContent="";
+}
+document.getElementById("closeProductDetails").addEventListener("click",()=>document.getElementById("productDetails").close());
+document.getElementById("productDetails").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
 document.getElementById("closeImageViewer").addEventListener("click",()=>document.getElementById("imageViewer").close());
 document.getElementById("imageViewer").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
 document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
