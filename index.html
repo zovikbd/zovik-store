@@ -535,6 +535,7 @@ if (SAFE_TEST_MODE) {
  document.body.prepend(testNotice);
 }
 let chosenProduct = null;
+let cartCheckoutMode = false;
 const shoppingCart=[];
 let currentAdmin = null;
 let orderSubmitting = false;
@@ -549,10 +550,15 @@ function safeText(value){
 function updateOrderPrice(){
  const zone=document.getElementById("deliveryZone").value;
  const qtyInput=document.getElementById("orderQty");
- const stock=Number(chosenProduct?.availableStock ?? chosenProduct?.stock);
- if(Number.isFinite(stock)&&stock>0)qtyInput.max=String(Math.min(10,stock));
- const qty=Math.max(1,Number(qtyInput.value)||1);
- const subtotal=(Number(chosenProduct?.price)||0)*qty;
+ let subtotal=0;
+ if(cartCheckoutMode){
+  subtotal=shoppingCart.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
+ }else{
+  const stock=Number(chosenProduct?.availableStock ?? chosenProduct?.stock);
+  if(Number.isFinite(stock)&&stock>0)qtyInput.max=String(Math.min(10,stock));
+  const qty=Math.max(1,Number(qtyInput.value)||1);
+  subtotal=(Number(chosenProduct?.price)||0)*qty;
+ }
  const fee=DELIVERY_FEES[zone]??60;
  document.getElementById("priceSummary").innerHTML=`পণ্যের মূল্য: ৳${subtotal}<br>ডেলিভারি চার্জ: ৳${fee}<br><b>সর্বমোট: ৳${subtotal+fee}</b>`;
 }
@@ -644,12 +650,23 @@ document.getElementById("openCartLink").addEventListener("click",e=>{e.preventDe
 document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartDialog").close());
 document.getElementById("closeSizeChart").addEventListener("click",()=>document.getElementById("sizeChartDialog").close());
 document.getElementById("cartCheckout").addEventListener("click",()=>{
- if(shoppingCart.length!==1){document.getElementById("cartMessage").textContent="একাধিক পণ্যের একক অর্ডার এখনো চালু হয়নি। নিরাপদ একসঙ্গে checkout-এর জন্য ডাটাবেসের atomic multi-item ব্যবস্থা ও অ্যাডমিন যাচাই প্রয়োজন।";return;}
- const item=shoppingCart[0];document.getElementById("cartDialog").close();openOrder(item.product);
- document.getElementById("orderSize").value=item.size;document.getElementById("orderQty").value=String(item.quantity);updateOrderPrice();
+ if(!shoppingCart.length)return;
+ document.getElementById("cartMessage").textContent="";
+ document.getElementById("cartDialog").close();
+ openOrder(shoppingCart[0].product);
+ cartCheckoutMode=true;
+ document.getElementById("orderSize").style.display="none";
+ document.getElementById("orderQty").style.display="none";
+ const qtyLabel=document.querySelector('label[for="orderQty"]');if(qtyLabel)qtyLabel.style.display="none";
+ document.getElementById("selectedProduct").textContent="কার্টে "+shoppingCart.length+" ধরনের পণ্য | "+shoppingCart.reduce((n,x)=>n+x.quantity,0)+" টি পণ্য";
+ updateOrderPrice();
 });
 function openOrder(product){
  if(orderSubmitting)return;
+ cartCheckoutMode=false;
+ document.getElementById("orderSize").style.display="";
+ document.getElementById("orderQty").style.display="";
+ const qtyLabel=document.querySelector('label[for="orderQty"]');if(qtyLabel)qtyLabel.style.display="";
  chosenProduct=product;
  const submitButton=document.querySelector('#orderForm button[type="submit"]');
  submitButton.disabled=false;submitButton.textContent="CONFIRM ORDER";delete submitButton.dataset.submitted;delete submitButton.dataset.tested;
@@ -696,7 +713,7 @@ document.getElementById("deliveryZone").addEventListener("change",updateOrderPri
 document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting)document.getElementById("orderModal").classList.add("hidden");};
 
 document.getElementById("orderForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!chosenProduct||orderSubmitting)return;
+ e.preventDefault();if((!chosenProduct&&!cartCheckoutMode)||orderSubmitting)return;
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),message=document.getElementById("orderMessage");
  const name=document.getElementById("customerName").value.trim();
  const phone=document.getElementById("customerPhone").value.trim();
@@ -704,22 +721,33 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  const size=document.getElementById("orderSize").value;
  const qty=Number(document.getElementById("orderQty").value);
  const deliveryZone=document.getElementById("deliveryZone").value;
- if(name.length<2||name.length>100||phone.length>24||!/^[+0-9().\s-]+$/.test(phone)||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||address.length>500||!size){message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";return;}
- if(!Number.isInteger(qty)||qty<1||qty>10){message.textContent="একটি অর্ডারে ১ থেকে ১০টি পণ্য নেওয়া যাবে।";return;}
- const availableStock=Number(chosenProduct.availableStock ?? chosenProduct.stock);
- if(!Number.isFinite(availableStock)||availableStock<1||qty>availableStock){message.textContent="দুঃখিত, নির্বাচিত পরিমাণের জন্য পর্যাপ্ত স্টক নেই।";return;}
- const allowedSizes=Array.isArray(chosenProduct.sizes)&&chosenProduct.sizes.length?chosenProduct.sizes.map(v=>String(v).trim()):["M","L","XL","XXL"];
- if(!allowedSizes.includes(size)){message.textContent="এই পণ্যের জন্য সাইজটি পাওয়া যাচ্ছে না।";return;}
-
+ if(name.length<2||name.length>100||phone.length>24||!/^[+0-9().\\s-]+$/.test(phone)||phone.replace(/\\D/g,"").length<10||phone.replace(/\\D/g,"").length>15||address.length<5||address.length>500){
+  message.textContent="সঠিক নাম, মোবাইল নম্বর ও ঠিকানা দিন।";return;
+ }
+ const itemsToSubmit=cartCheckoutMode?shoppingCart.map(item=>({product_id:item.product.id,size:item.size,quantity:item.quantity,product:item.product})):[{product_id:chosenProduct.id,size,quantity:qty,product:chosenProduct}];
+ if(!itemsToSubmit.length||itemsToSubmit.length>10){message.textContent="কার্টে ১ থেকে ১০ ধরনের পণ্য রাখা যাবে।";return;}
+ let totalQuantity=0;
+ for(const line of itemsToSubmit){
+  const lineQty=Number(line.quantity),available=Number(line.product.availableStock??line.product.stock);
+  const sizes=Array.isArray(line.product.sizes)&&line.product.sizes.length?line.product.sizes.map(v=>String(v).trim()):["M","L","XL","XXL"];
+  if(!Number.isInteger(lineQty)||lineQty<1||lineQty>10||!Number.isFinite(available)||available<lineQty){message.textContent="দুঃখিত, "+line.product.name+" পণ্যের পর্যাপ্ত স্টক নেই।";return;}
+  if(!sizes.includes(line.size)){message.textContent=line.product.name+" পণ্যের সাইজটি পাওয়া যাচ্ছে না।";return;}
+  totalQuantity+=lineQty;
+ }
+ if(totalQuantity>20){message.textContent="একটি অর্ডারে সর্বোচ্চ ২০টি পণ্য নেওয়া যাবে।";return;}
  if(SAFE_TEST_MODE){
   message.style.color="#d6b46a";
-  message.textContent="TEST MODE: ফর্ম, পণ্য, স্টক ও মূল্য যাচাই সম্পন্ন। কোনো আসল অর্ডার তৈরি হয়নি এবং স্টক পরিবর্তন হয়নি।";
+  message.textContent="TEST MODE: কার্টের সব পণ্য, সাইজ, পরিমাণ ও মূল্য যাচাই সম্পন্ন। কোনো আসল অর্ডার তৈরি হয়নি এবং স্টক পরিবর্তন হয়নি।";
   button.textContent="TEST COMPLETE";button.dataset.tested="true";button.disabled=true;
   return;
  }
  orderSubmitting=true;button.disabled=true;message.style.color="";message.textContent="অর্ডার জমা হচ্ছে...";
  try{
-  const {data,error}=await db.rpc("place_order",{p_customer_name:name,p_phone:phone,p_address:address,p_product_id:chosenProduct.id,p_size:size,p_quantity:qty,p_delivery_zone:deliveryZone});
+  const {data,error}=await db.rpc("place_cart_order",{
+   p_customer_name:name,p_phone:phone,p_address:address,
+   p_items:itemsToSubmit.map(({product_id,size,quantity})=>({product_id,size,quantity})),
+   p_delivery_zone:deliveryZone
+  });
   if(error){
    console.error("Order RPC error:",error);
    message.textContent="অর্ডার জমা হয়নি: "+(error.message||"Unknown error")+" ["+(error.code||"no-code")+"]";
@@ -728,8 +756,8 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   message.style.color="#d6b46a";
   message.textContent="✓ অর্ডার সফলভাবে গ্রহণ করা হয়েছে! অর্ডার নম্বর: "+(data?.order_id || "প্রাপ্ত")+" | সর্বমোট: ৳"+(data?.total ?? "হিসাব করা হয়েছে");
   button.dataset.submitted="true";button.disabled=true;button.textContent="ORDER RECEIVED";
-  const cartIndex=shoppingCart.findIndex(item=>item.product.id===chosenProduct.id&&item.size===size);
-  if(cartIndex>=0){shoppingCart.splice(cartIndex,1);renderCart();}
+  if(cartCheckoutMode){shoppingCart.length=0;renderCart();}
+  else{const cartIndex=shoppingCart.findIndex(item=>item.product.id===chosenProduct.id&&item.size===size);if(cartIndex>=0){shoppingCart.splice(cartIndex,1);renderCart();}}
   form.reset();loadProducts().catch(error=>console.error("ZOVIK product refresh error:",error));
  }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা: "+(error?.message||String(error));}
  finally{orderSubmitting=false;if(button.dataset.submitted!=="true"&&button.dataset.tested!=="true")button.disabled=false;}
@@ -813,7 +841,7 @@ async function loadOrders(){
  if(SAFE_TEST_MODE){
   data=[{id:"zovik-test-order-ui",_zovik_test:true,customer_name:"ZOVIK TEST CUSTOMER",product_name:"TEST PRODUCT — কোনো বাস্তব অর্ডার নয়",size:"L",phone:"01XXXXXXXXX",address:"TEST ADDRESS",quantity:1,delivery_charge:0,total:650,stock_deducted:false,status:testOrderStatus,created_at:new Date().toISOString()}];
  }else{
-  const result=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+  const result=await db.from("orders").select("*,order_items(product_name,size,quantity,price)").order("created_at",{ascending:false}).limit(100);
   data=result.data;error=result.error;
  }
  if(error){console.error("ZOVIK orders load error:",error);box.textContent="অর্ডার লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
@@ -822,7 +850,8 @@ async function loadOrders(){
   const item=document.createElement("div");item.className="orderrow";
   const deliveryText=o.delivery_charge===null||o.delivery_charge===undefined?"রেকর্ডে নেই":(Number(o.delivery_charge)===0?"৳0 (রেকর্ডে ০)":"৳"+safeText(o.delivery_charge));
   const stockText=o.stock_deducted===true?"স্টক বর্তমানে কাটা আছে":(o.stock_deducted===false?"স্টক বর্তমানে কাটা নেই":"স্টক অবস্থা অজানা");
-  item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য: ${safeText(o.product_name)} | সাইজ: ${safeText(o.size)}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>পরিমাণ: ${safeText(o.quantity)} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
+  const itemLines=Array.isArray(o.order_items)&&o.order_items.length?o.order_items.map(line=>safeText(line.product_name)+" · "+safeText(line.size||"সাইজ নেই")+" · "+safeText(line.quantity)+" × ৳"+safeText(line.price)).join("<br>"):safeText(o.product_name)+" · "+safeText(o.size)+" · "+safeText(o.quantity)+" × ৳"+safeText(o.unit_price);
+  item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য:<br>${itemLines}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>সাবটোটাল: ৳${safeText(o.subtotal??(Number(o.total)-Number(o.delivery_charge)))} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
   const statusFlow={pending:["new","confirmed","cancelled"],new:["confirmed","cancelled"],confirmed:["processing","cancelled"],processing:["shipped","cancelled"],shipped:["delivered"],delivered:[],cancelled:[]};
   const allowedStatuses=[o.status,...(statusFlow[o.status]||[])];
   const select=document.createElement("select");
