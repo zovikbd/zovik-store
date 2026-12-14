@@ -363,9 +363,10 @@ async function loadProducts(){
  const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock").eq("active",true).order("created_at",{ascending:false});
  if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";
- if(!data || data.length===0){msg.textContent="এখনো কোনো পণ্য যোগ করা হয়নি।";return;}
+ const availableProducts=(data || []).filter(p=>Number(p.stock)>0);
+ if(availableProducts.length===0){msg.textContent="এই মুহূর্তে বিক্রির জন্য কোনো পণ্য স্টকে নেই।";return;}
  msg.textContent="";
- data.forEach(p=>{
+ availableProducts.forEach(p=>{
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
