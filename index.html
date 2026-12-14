@@ -667,15 +667,33 @@ document.getElementById("closeCart").addEventListener("click",()=>document.getEl
 document.getElementById("closeSizeChart").addEventListener("click",()=>document.getElementById("sizeChartDialog").close());
 document.getElementById("cartCheckout").addEventListener("click",()=>{
  if(!shoppingCart.length)return;
+ const totalQuantity=shoppingCart.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+ const productKinds=new Set(shoppingCart.map(item=>String(item.product.id))).size;
+ const itemLines=shoppingCart.map(item=>item.product.name+" · "+item.size+" × "+item.quantity).join(" | ");
  document.getElementById("cartMessage").textContent="";
  document.getElementById("cartDialog").close();
- openOrder(shoppingCart[0].product);
+ // Keep cart checkout separate from the single-product ORDER NOW flow.
  cartCheckoutMode=true;
- document.getElementById("orderSize").style.display="none";
- document.getElementById("orderSize").required=false;
+ chosenProduct=null;
+ const form=document.getElementById("orderForm");
+ form.reset();
+ const submitButton=form.querySelector('button[type="submit"]');
+ submitButton.disabled=false;
+ submitButton.textContent="CONFIRM ORDER";
+ delete submitButton.dataset.submitted;
+ delete submitButton.dataset.tested;
+ const sizeSelect=document.getElementById("orderSize");
+ sizeSelect.style.display="none";
+ sizeSelect.required=false;
  document.getElementById("orderQty").style.display="none";
- const qtyLabel=document.querySelector('label[for="orderQty"]');if(qtyLabel)qtyLabel.style.display="none";
- document.getElementById("selectedProduct").textContent="কার্টে "+shoppingCart.length+" ধরনের পণ্য | "+shoppingCart.reduce((n,x)=>n+x.quantity,0)+" টি পণ্য";
+ document.getElementById("orderQty").required=false;
+ const qtyLabel=document.querySelector('label[for="orderQty"]');
+ if(qtyLabel)qtyLabel.style.display="none";
+ document.getElementById("selectedProduct").textContent=
+  "কার্টে "+productKinds+" ধরনের পণ্য | "+totalQuantity+" টি পণ্য — "+itemLines;
+ document.getElementById("orderMessage").textContent="";
+ document.getElementById("orderMessage").style.color="";
+ document.getElementById("orderModal").classList.remove("hidden");
  updateOrderPrice();
 });
 function openOrder(product){
@@ -728,7 +746,7 @@ document.getElementById("closeImageViewer").addEventListener("click",()=>documen
 document.getElementById("imageViewer").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
 document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
 document.getElementById("deliveryZone").addEventListener("change",updateOrderPrice);
-document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting)document.getElementById("orderModal").classList.add("hidden");};
+document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting){document.getElementById("orderModal").classList.add("hidden");cartCheckoutMode=false;}};
 
 document.getElementById("orderForm").addEventListener("submit",async e=>{
  e.preventDefault();if((!chosenProduct&&!cartCheckoutMode)||orderSubmitting)return;
