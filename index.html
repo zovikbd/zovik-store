@@ -47,14 +47,6 @@ h2{text-align:center;color:var(--gold2);font-family:Georgia,serif;font-size:clam
 .panel{background:linear-gradient(145deg,#191815,#101010);padding:22px;border:1px solid #40331d;border-radius:3px;margin:14px auto;max-width:700px}
 form{display:grid;gap:12px}
 input,textarea,select{width:100%;padding:13px 14px;background:#0d0d0d;color:white;border:1px solid #5b4929;border-radius:2px;font:inherit}
-.size-guide-link{display:inline-block;margin:6px 2px 2px;padding:6px 9px;border:1px solid #806532;border-radius:3px;background:#17130b;color:#f2dca3;font-size:11px;text-decoration:underline;cursor:pointer}
-#sizeGuideModal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;overflow:auto;padding:16px;background:#000e;backdrop-filter:blur(5px)}
-#sizeGuideModal.open{display:flex}
-#sizeGuideModal .panel{width:min(620px,100%);max-height:90vh;overflow:auto;margin:0}
-.size-guide-table{width:100%;border-collapse:collapse;margin:12px 0;color:#f7f4ed;font-size:13px}
-.size-guide-table th,.size-guide-table td{border:1px solid #66552f;padding:9px 6px;text-align:center}
-.size-guide-table th{color:#f2dca3;background:#211b10}
-.size-guide-note{font-size:12px;color:#c9c0ae;line-height:1.55}
 
 input:focus,textarea:focus,select:focus{outline:1px solid var(--gold)}
 textarea{min-height:80px}
@@ -282,24 +274,6 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 </div>
 </section>
 <footer>© 2026 ZOVIK. All Rights Reserved.</footer>
-<div id="sizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="sizeGuideTitle">
- <div class="panel">
-  <h2 id="sizeGuideTitle">ZOVIK OVERSIZED T-SHIRT SIZE GUIDE</h2>
-  <p class="muted">প্রাথমিক স্যাম্পল মাপ — ইঞ্চিতে</p>
-  <table class="size-guide-table">
-   <thead><tr><th>সাইজ</th><th>বুকের প্রস্থ</th><th>লম্বা</th><th>কাঁধ</th><th>হাতা</th></tr></thead>
-   <tbody>
-    <tr><th>M</th><td>22″</td><td>28″</td><td>21″</td><td>9″</td></tr>
-    <tr><th>L</th><td>23″</td><td>29″</td><td>22″</td><td>9.5″</td></tr>
-    <tr><th>XL</th><td>24″</td><td>30″</td><td>23″</td><td>10″</td></tr>
-    <tr><th>XXL</th><td>25″</td><td>31″</td><td>24″</td><td>10.5″</td></tr>
-   </tbody>
-  </table>
-  <p class="size-guide-note"><b>মাপ বোঝার নিয়ম:</b> বুকের মাপ পোশাক সমতলে রেখে এক পাশ থেকে অন্য পাশ পর্যন্ত; এটি পুরো বুকের পরিধি নয়। লম্বা কাঁধের সর্বোচ্চ অংশ থেকে নিচের হেম পর্যন্ত। কাঁধ এক প্রান্ত থেকে অন্য প্রান্ত; হাতা কাঁধের সেলাই থেকে হাতার শেষ পর্যন্ত।</p>
-  <p class="size-guide-note">এগুলো প্রথম স্যাম্পলের প্রস্তাবিত মাপ, পরীক্ষিত ফিট নয়। বাল্ক উৎপাদনের আগে L সাইজের নমুনা বানিয়ে পরে ও ধোয়ার পর মাপ যাচাই করতে হবে। হাতে মাপার কারণে সামান্য পার্থক্য হতে পারে।</p>
-  <button class="btn" type="button" id="closeSizeGuide">CLOSE</button>
- </div>
-</div>
 <div id="orderModal" class="hidden">
 <div class="panel" style="margin:30px auto">
 <h2>PLACE YOUR ORDER</h2>
@@ -398,16 +372,10 @@ async function loadProducts(){
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
-  const hasSizeGuide=String(p.name||"").toLowerCase().includes("oversized");
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p>${hasSizeGuide?'<button class="size-guide-link" type="button">সাইজ চার্ট দেখুন</button>':""}<button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
-  const guideButton=card.querySelector(".size-guide-link");if(guideButton)guideButton.addEventListener("click",openSizeGuide);
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
   card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
-function openSizeGuide(){document.getElementById("sizeGuideModal").classList.add("open");}
-document.getElementById("closeSizeGuide").addEventListener("click",()=>document.getElementById("sizeGuideModal").classList.remove("open"));
-document.getElementById("sizeGuideModal").addEventListener("click",e=>{if(e.target.id==="sizeGuideModal")e.currentTarget.classList.remove("open");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("sizeGuideModal").classList.remove("open");});
 function openOrder(product){
  if(orderSubmitting)return;
  chosenProduct=product;
