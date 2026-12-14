@@ -581,7 +581,7 @@ async function loadProducts(){
  const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock,reserved_stock").eq("active",true).order("created_at",{ascending:false});
  if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";
- (data || []).forEach(p=>{p.availableStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));});
+ (data || []).forEach(p=>{p.availableStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));if(SAFE_TEST_MODE)p.availableStock=Math.max(5,p.availableStock);});
  const availableProducts=data || [];
  if(availableProducts.length===0){msg.textContent="এই মুহূর্তে কোনো পণ্য পাওয়া যাচ্ছে না।";return;}
  msg.textContent="";
@@ -841,7 +841,7 @@ async function loadOrders(){
  const box=document.getElementById("ordersList");box.textContent="অর্ডার লোড হচ্ছে...";
  let data,error;
  if(SAFE_TEST_MODE){
-  data=[{id:"zovik-test-order-ui",_zovik_test:true,customer_name:"ZOVIK TEST CUSTOMER",product_name:"TEST PRODUCT — কোনো বাস্তব অর্ডার নয়",size:"L",phone:"01XXXXXXXXX",address:"TEST ADDRESS",quantity:1,delivery_charge:0,total:650,stock_deducted:false,status:testOrderStatus,created_at:new Date().toISOString()}];
+  data=[{id:"zovik-test-order-ui",_zovik_test:true,customer_name:"ZOVIK TEST CUSTOMER",product_name:"TEST PRODUCT — কোনো বাস্তব অর্ডার নয়",size:"L",phone:"01XXXXXXXXX",address:"TEST ADDRESS",quantity:3,subtotal:2140,delivery_charge:0,total:2140,stock_deducted:false,status:testOrderStatus,order_items:[{product_name:"ZOVIK Oversized T-Shirt",size:"L",quantity:2,price:650},{product_name:"Fine Knit Polo",size:"M",quantity:1,price:840}],created_at:new Date().toISOString()}];
  }else{
   const result=await db.from("orders").select("*,order_items(product_name,size,quantity,price)").order("created_at",{ascending:false}).limit(100);
   data=result.data;error=result.error;
