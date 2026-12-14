@@ -228,6 +228,12 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 }
 
 .card .delivery-note{margin:5px 2px 0;color:#b8b2a7;font-size:11px;line-height:1.35}
+.image-viewer{position:fixed;inset:0;width:min(94vw,760px);max-width:760px;max-height:92vh;margin:auto;padding:42px 14px 16px;background:#111;border:1px solid #9c7b3c;border-radius:8px;color:#f7f4ed;overflow:auto}
+.image-viewer::backdrop{background:rgba(0,0,0,.88);backdrop-filter:blur(4px)}
+.image-viewer img{display:block;width:100%;max-height:76vh;object-fit:contain}
+.image-viewer p{text-align:center;color:#f2dca3;margin:10px 0 0}
+.viewer-close{position:absolute;top:7px;right:9px;width:36px;height:36px;border:1px solid #9c7b3c;border-radius:50%;background:#211b10;color:#f2dca3;font-size:24px;cursor:pointer}
+.product-media img[role="button"]{cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -275,6 +281,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 </div>
 </section>
 <footer>© 2026 ZOVIK. All Rights Reserved.</footer>
+<dialog id="imageViewer" class="image-viewer" aria-label="পণ্যের ছবি বড় করে দেখা"><button type="button" id="closeImageViewer" class="viewer-close" aria-label="বন্ধ করুন">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></dialog>
 <div id="orderModal" class="hidden">
 <div class="panel" style="margin:30px auto">
 <h2>PLACE YOUR ORDER</h2>
@@ -372,10 +379,12 @@ async function loadProducts(){
  availableProducts.forEach(p=>{
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
-  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
+  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
   const deliveryInfo='<p class="muted delivery-note">ডেলিভারি: ঢাকা ৳60 · আশেপাশে ৳80 · ঢাকার বাইরে ৳120</p>';
   card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p>${deliveryInfo}<button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  const photo=card.querySelector(".product-media img[role=\"button\"]");
+  if(photo){const showPhoto=()=>{if(!photo.naturalWidth)return;document.getElementById("viewerImage").src=photo.src;document.getElementById("viewerImage").alt=p.name;document.getElementById("viewerCaption").textContent=p.name;document.getElementById("imageViewer").showModal();};photo.addEventListener("click",showPhoto);photo.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showPhoto();}});}
   card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
@@ -404,6 +413,8 @@ function openOrder(product){
  updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
 }
+document.getElementById("closeImageViewer").addEventListener("click",()=>document.getElementById("imageViewer").close());
+document.getElementById("imageViewer").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
 document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
 document.getElementById("deliveryZone").addEventListener("change",updateOrderPrice);
 document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting)document.getElementById("orderModal").classList.add("hidden");};
