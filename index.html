@@ -372,7 +372,8 @@ async function loadProducts(){
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
   card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
