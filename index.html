@@ -247,6 +247,48 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 .detailsButton{width:100%;margin-top:7px;min-height:36px;padding:8px 5px;background:transparent;color:var(--gold2);border:1px solid #806632;border-radius:4px;font-size:10px;letter-spacing:.6px;cursor:pointer}
 .detailsButton:hover{background:#211b10}
 @media(max-width:420px){.catalog-tools{grid-template-columns:1fr}.catalog-tools input,.catalog-tools select{font-size:13px;padding:11px}}
+
+/* ZOVIK compact layout: reduce excess whitespace without crowding content */
+section{padding-top:34px;padding-bottom:34px}
+section h2{margin-bottom:16px;letter-spacing:2.5px}
+.panel{padding:15px 17px;margin:9px auto}
+.panel p{margin:7px 0}
+.panel ul{margin:7px 0;padding-left:21px}
+.panel li{margin:5px 0;line-height:1.45}
+#about,#contact,#delivery,#returns,#reviews,#privacy,#terms,#admin{padding-top:26px;padding-bottom:26px}
+#about .panel,#contact .panel,#delivery .panel,#returns .panel,#privacy .panel,#terms .panel{max-width:900px}
+#contact .panel>p:first-child{font-size:16px;margin:0 0 5px}
+.contact-links{gap:8px;margin-top:10px}
+.contact-links a{padding:8px 12px}
+.catalog-tools{margin-bottom:10px;gap:7px}
+.catalog-tools input,.catalog-tools select{padding:10px 12px}
+.image-viewer{padding:38px 14px 14px}
+.image-viewer h2{margin:0 0 10px;font-size:clamp(20px,4vw,27px)}
+.image-viewer p{margin:7px 0}
+#productDetails .btn{margin-top:8px}
+#privacy .panel p,#about .panel p{line-height:1.45}
+footer{padding:18px 12px;margin-top:12px}
+footer p{margin:8px 0 0}
+@media(max-width:700px){
+ section{padding-top:25px;padding-bottom:25px}
+ section h2{font-size:22px;margin-bottom:12px;letter-spacing:1.8px}
+ .panel{padding:12px;margin:7px auto}
+ #about,#contact,#delivery,#returns,#reviews,#privacy,#terms,#admin{padding-top:19px;padding-bottom:19px}
+ .panel p{font-size:12px;line-height:1.45}
+ .panel ul{font-size:12px;padding-left:18px}
+ .panel li{margin:4px 0}
+ .contact-links{gap:7px;margin-top:8px}
+ .contact-links a{font-size:11px;padding:8px 10px}
+ .catalog-tools{grid-template-columns:minmax(0,1.4fr) minmax(110px,1fr);gap:6px;margin-bottom:8px}
+ .catalog-tools input,.catalog-tools select{font-size:12px;padding:9px 10px}
+ #productDetails{width:calc(100% - 24px);max-width:520px;padding:36px 12px 12px}
+ #productDetails .muted{font-size:12px}
+ footer{padding:14px 10px;font-size:11px}
+}
+@media(max-width:360px){
+ .catalog-tools{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
