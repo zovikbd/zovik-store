@@ -10,8 +10,9 @@
 :root{--gold:#d6b46a;--bg:#101010;--panel:#1c1c1c;--muted:#aaa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-header{background:#050505;padding:12px 16px;border-bottom:1px solid #b99139;text-align:center}
-.brand-logo{display:block;width:125px;height:125px;object-fit:contain;margin:auto}
+.hero{position:relative}
+.hero-brand{position:absolute;z-index:2;top:clamp(10px,2.5vw,26px);left:clamp(10px,2.5vw,28px);width:clamp(64px,9vw,112px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:5px;border:1px solid #d6b46a;border-radius:50%;background:rgba(5,5,5,.78);box-shadow:0 4px 20px #0009}
+.brand-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
 nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;padding:14px;background:#080808;position:sticky;top:0;z-index:4;border-bottom:1px solid #30240e}
 nav a{color:#f4d17b;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:1px}
 nav a:hover{color:#fff}
@@ -56,15 +57,16 @@ footer{text-align:center;padding:30px;color:#999;border-top:1px solid #8c6b2c;ba
 .price-summary{background:#17130b;border:1px solid #66501f;border-radius:6px;padding:12px;margin:12px 0;color:#f4d17b;line-height:1.9}
 .contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .contact-links a{color:#f4d17b;border:1px solid #9d792e;padding:10px 14px;border-radius:4px;text-decoration:none}
-@media(max-width:600px){.brand-logo{width:105px;height:105px}.hero-fallback{min-height:210px;padding:48px 14px 38px}.hero-fallback strong{letter-spacing:8px}.hero-fallback span{letter-spacing:3px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px}.card h3{font-size:14px}.card .price{font-size:17px}.product-placeholder{height:100%;min-height:180px}.smallbtn{font-size:12px}}
+@media(max-width:600px){.hero-brand{width:64px;top:9px;left:9px}.hero-fallback{min-height:210px;padding:48px 14px 38px}.hero-fallback strong{letter-spacing:8px}.hero-fallback span{letter-spacing:3px}nav{gap:14px}nav a{font-size:12px}.hero-action{padding:18px 12px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:9px}.card h3{font-size:14px}.card .price{font-size:17px}.product-placeholder{height:100%;min-height:180px}.smallbtn{font-size:12px}}
 </style>
 </head>
 <body>
-<header><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK Men's Fashion" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<div style=&quot;color:#d6b46a;font-size:34px;letter-spacing:9px;font-weight:bold&quot;>ZOVIK</div>')"></header>
+
 <nav>
 <a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#admin">Admin</a>
 </nav>
 <div class="hero" id="home">
+<div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
 <img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="hero-fallback" aria-label="ZOVIK Premium Men's Fashion"><strong>ZOVIK</strong><span>PREMIUM MEN'S FASHION</span><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p></div>
 <div class="hero-action"><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
 </div>
