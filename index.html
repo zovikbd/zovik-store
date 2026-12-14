@@ -656,6 +656,7 @@ document.getElementById("cartCheckout").addEventListener("click",()=>{
  openOrder(shoppingCart[0].product);
  cartCheckoutMode=true;
  document.getElementById("orderSize").style.display="none";
+ document.getElementById("orderSize").required=false;
  document.getElementById("orderQty").style.display="none";
  const qtyLabel=document.querySelector('label[for="orderQty"]');if(qtyLabel)qtyLabel.style.display="none";
  document.getElementById("selectedProduct").textContent="কার্টে "+shoppingCart.length+" ধরনের পণ্য | "+shoppingCart.reduce((n,x)=>n+x.quantity,0)+" টি পণ্য";
@@ -665,6 +666,7 @@ function openOrder(product){
  if(orderSubmitting)return;
  cartCheckoutMode=false;
  document.getElementById("orderSize").style.display="";
+ document.getElementById("orderSize").required=true;
  document.getElementById("orderQty").style.display="";
  const qtyLabel=document.querySelector('label[for="orderQty"]');if(qtyLabel)qtyLabel.style.display="";
  chosenProduct=product;
