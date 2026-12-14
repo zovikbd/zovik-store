@@ -631,13 +631,18 @@ async function loadProducts(){
  });
 }
 function addToCart(product){
- if(!product||Number(product.availableStock)<=0)return;
+ if(!product||Number(product.availableStock)<=0)return false;
  const sizes=Array.isArray(product.sizes)&&product.sizes.length?product.sizes.map(v=>String(v).trim()).filter(Boolean):["M","L","XL","XXL"];
  const size=sizes[0]||"M";
  const existing=shoppingCart.find(item=>item.product.id===product.id&&item.size===size);
- if(existing){if(existing.quantity<Math.min(10,Number(product.availableStock)))existing.quantity++;}
- else shoppingCart.push({product,size,quantity:1});
+ if(existing){
+  if(existing.quantity>=Math.min(10,Number(product.availableStock)))return false;
+  existing.quantity++;
+ }else shoppingCart.push({product,size,quantity:1});
  renderCart();
+ const cartDialog=document.getElementById("cartDialog");
+ if(cartDialog&&!cartDialog.open)cartDialog.showModal();
+ return true;
 }
 function renderCart(){
  const box=document.getElementById("cartItems"),summary=document.getElementById("cartSummary"),checkout=document.getElementById("cartCheckout");
