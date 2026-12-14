@@ -227,6 +227,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
  #shop .card .orderButton{font-size:9px}
 }
 
+.card .delivery-note{margin:5px 2px 0;color:#b8b2a7;font-size:11px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -373,7 +374,8 @@ async function loadProducts(){
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  const deliveryInfo='<p class="muted delivery-note">ডেলিভারি: ঢাকা ৳60 · আশেপাশে ৳80 · ঢাকার বাইরে ৳120</p>';
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p>${deliveryInfo}<button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
   card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
