@@ -63,6 +63,8 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 .contact-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 .contact-links a{color:#f4dca7;border:1px solid #92723a;padding:11px 16px;border-radius:2px;text-decoration:none;font-size:13px}
 .contact-links a:hover{background:#211b10;border-color:var(--gold)}
+.mode-link{display:inline-flex;align-items:center;justify-content:center;margin:8px 0 12px;padding:11px 14px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-size:12px;font-weight:800;letter-spacing:1px}
+.mode-link:hover{background:#211b10}
 #contact .panel>p:first-child{font-family:Georgia,serif;font-size:18px;color:#eee4d0}
 #admin .panel{max-width:560px}
 @media(min-width:900px){.hero-banner{max-height:650px;object-fit:cover}}
@@ -264,6 +266,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 </div>
 <div class="panel hidden" id="dashboard">
 <h3 style="color:var(--gold)">Admin Dashboard</h3>
+<a id="testModeToggle" class="mode-link" href="#" rel="nofollow">OPEN SAFE TEST MODE</a>
 <button class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
 <button class="btn smallbtn" id="logout">Logout</button>
 <div id="ordersList" class="orderbox"></div>
@@ -300,6 +303,19 @@ const SUPABASE_URL = "https://bkcqzavuvhjeqnucyhex.supabase.co";
 const SUPABASE_KEY = "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const SAFE_TEST_MODE = new URLSearchParams(window.location.search).get("zovik_test") === "1";
+const testModeToggle=document.getElementById("testModeToggle");
+if(testModeToggle){
+ const modeUrl=new URL(window.location.href);
+ if(SAFE_TEST_MODE){
+  modeUrl.searchParams.delete("zovik_test");
+  testModeToggle.textContent="EXIT SAFE TEST MODE — LIVE ADMIN";
+ }else{
+  modeUrl.searchParams.set("zovik_test","1");
+  testModeToggle.textContent="OPEN SAFE TEST MODE";
+ }
+ modeUrl.hash="admin";
+ testModeToggle.href=modeUrl.toString();
+}
 if (SAFE_TEST_MODE) {
  const testNotice=document.createElement("div");
  testNotice.textContent="TEST MODE — এখানে Checkout পরীক্ষা করলে কোনো অর্ডার সংরক্ষণ বা স্টক পরিবর্তন হবে না।";
