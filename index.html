@@ -721,7 +721,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  const size=document.getElementById("orderSize").value;
  const qty=Number(document.getElementById("orderQty").value);
  const deliveryZone=document.getElementById("deliveryZone").value;
- if(name.length<2||name.length>100||phone.length>24||!/^[+0-9().\\s-]+$/.test(phone)||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||address.length>500){
+ if(name.length<2||name.length>100||phone.length>24||!/^[+0-9().\s-]+$/.test(phone)||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||address.length>500){
   message.textContent="সঠিক নাম, মোবাইল নম্বর ও ঠিকানা দিন।";return;
  }
  const itemsToSubmit=cartCheckoutMode?shoppingCart.map(item=>({product_id:item.product.id,size:item.size,quantity:item.quantity,product:item.product})):[{product_id:chosenProduct.id,size,quantity:qty,product:chosenProduct}];
