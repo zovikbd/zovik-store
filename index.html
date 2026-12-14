@@ -337,7 +337,7 @@ function safeText(value){
 function updateOrderPrice(){
  const zone=document.getElementById("deliveryZone").value;
  const qtyInput=document.getElementById("orderQty");
- const stock=Number(chosenProduct?.stock);
+ const stock=Number(chosenProduct?.availableStock ?? chosenProduct?.stock);
  if(Number.isFinite(stock)&&stock>0)qtyInput.max=String(Math.min(10,stock));
  const qty=Math.max(1,Number(qtyInput.value)||1);
  const subtotal=(Number(chosenProduct?.price)||0)*qty;
@@ -360,17 +360,18 @@ function getProductImage(product){
 async function loadProducts(){
  const box=document.getElementById("products");
  const msg=document.getElementById("shopMessage");
- const {data,error}=await db.rpc("get_storefront_products");
+ const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock,reserved_stock").eq("active",true).order("created_at",{ascending:false});
  if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";
- const availableProducts=(data || []).filter(p=>Number(p.stock)>0);
+ (data || []).forEach(p=>{p.availableStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));});
+ const availableProducts=(data || []).filter(p=>Number(p.availableStock)>0);
  if(availableProducts.length===0){msg.textContent="এই মুহূর্তে বিক্রির জন্য কোনো পণ্য স্টকে নেই।";return;}
  msg.textContent="";
  availableProducts.forEach(p=>{
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.stock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.stock)<=0?"disabled":""}>${Number(p.stock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3><p class="muted">${safeText(p.description || "")}</p><p class="price">৳${safeText(p.price)}</p><p class="muted stock-label">স্টক: ${safeText(p.availableStock ?? "তথ্য নেই")}</p><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button>`;
   card.querySelector("button").addEventListener("click",()=>openOrder(p));box.appendChild(card);
  });
 }
@@ -392,7 +393,7 @@ function openOrder(product){
   option.value=size;option.textContent=size;sizeSelect.appendChild(option);
  });
  const qtyInput=document.getElementById("orderQty");
- const stock=Number(product.stock);
+ const stock=Number(product.availableStock ?? product.stock);
  qtyInput.min="1";
  if(Number.isFinite(stock)&&stock>0){qtyInput.max=String(Math.min(10,stock));qtyInput.value="1";}
  else{qtyInput.removeAttribute("max");}
@@ -414,7 +415,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  const deliveryZone=document.getElementById("deliveryZone").value;
  if(name.length<2||name.length>100||phone.length>24||!/^[+0-9().\s-]+$/.test(phone)||phone.replace(/\D/g,"").length<10||phone.replace(/\D/g,"").length>15||address.length<5||address.length>500||!size){message.textContent="সঠিক নাম, মোবাইল নম্বর, ঠিকানা ও সাইজ দিন।";return;}
  if(!Number.isInteger(qty)||qty<1||qty>10){message.textContent="একটি অর্ডারে ১ থেকে ১০টি পণ্য নেওয়া যাবে।";return;}
- const availableStock=Number(chosenProduct.stock);
+ const availableStock=Number(chosenProduct.availableStock ?? chosenProduct.stock);
  if(!Number.isFinite(availableStock)||availableStock<1||qty>availableStock){message.textContent="দুঃখিত, নির্বাচিত পরিমাণের জন্য পর্যাপ্ত স্টক নেই।";return;}
  const allowedSizes=Array.isArray(chosenProduct.sizes)&&chosenProduct.sizes.length?chosenProduct.sizes.map(v=>String(v).trim()):["M","L","XL","XXL"];
  if(!allowedSizes.includes(size)){message.textContent="এই পণ্যের জন্য সাইজটি পাওয়া যাচ্ছে না।";return;}
