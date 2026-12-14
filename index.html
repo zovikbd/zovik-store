@@ -321,7 +321,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 <a id="testModeToggle" class="mode-link" href="#" rel="nofollow">OPEN SAFE TEST MODE</a>
 <button class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
 <button class="btn smallbtn" id="logout">Logout</button>
-<div id="ordersList" class="orderbox"></div>
+<div id="ordersList" class="orderbox"></div><h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
 </div>
 </section>
 <footer>© 2026 ZOVIK. All Rights Reserved.</footer>
@@ -537,7 +537,25 @@ async function checkAdmin(){
  if(error||!user){showLogin();return;}
  const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(roleError||!data){await db.auth.signOut();showLogin();return;}
- currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await loadOrders();
+ currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews()]);
+}
+async function loadAdminReviews(){
+ const box=document.getElementById("adminReviews");
+ if(!box||!currentAdmin)return;
+ const {data,error}=await db.from("product_reviews").select("id,product_name,customer_name,rating,review_text,approved,created_at").order("created_at",{ascending:false}).limit(50);
+ if(error){console.error("ZOVIK admin review load error:",error);box.textContent="রিভিউ লোড হয়নি: "+(error.message||"অনুমতির সমস্যা");return;}
+ if(!data||!data.length){box.textContent="এখনো কোনো রিভিউ জমা হয়নি।";return;}
+ box.innerHTML="";
+ data.forEach(r=>{
+  const item=document.createElement("div");item.className="orderrow";
+  item.innerHTML=`<b>${safeText(r.product_name)} — ${safeText(r.customer_name)}</b><p style="color:var(--gold2)">${"★".repeat(Number(r.rating))}${"☆".repeat(5-Number(r.rating))}</p><p>${safeText(r.review_text)}</p><p class="muted">অবস্থা: ${r.approved?"প্রকাশিত":"অনুমোদনের অপেক্ষায়"}</p>`;
+  if(!r.approved){
+   const approve=document.createElement("button");approve.className="btn smallbtn";approve.textContent="Approve & Publish";
+   approve.onclick=async()=>{approve.disabled=true;const {data:updated,error:updateError}=await db.from("product_reviews").update({approved:true}).eq("id",r.id).select("id").maybeSingle();if(updateError||!updated){alert("রিভিউ প্রকাশ করা যায়নি: "+(updateError?.message||"অনুমতি নেই"));approve.disabled=false;return;}await Promise.all([loadAdminReviews(),loadPublicReviews()]);};
+   item.appendChild(approve);
+  }
+  box.appendChild(item);
+ });
 }
 function showLogin(){document.getElementById("loginPanel").classList.remove("hidden");document.getElementById("dashboard").classList.add("hidden");currentAdmin=null;}
 document.getElementById("loginForm").addEventListener("submit",async e=>{
@@ -581,7 +599,7 @@ async function loadOrders(){
   item.append(select,update);box.appendChild(item);
  });
 }
-document.getElementById("refreshOrders").onclick=loadOrders;
+document.getElementById("refreshOrders").onclick=()=>Promise.all([loadOrders(),loadAdminReviews()]);
 document.getElementById("logout").onclick=async()=>{await db.auth.signOut();showLogin();};
 loadProducts();loadPublicReviews();checkAdmin();
 </script>
