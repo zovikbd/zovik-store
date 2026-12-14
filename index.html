@@ -189,6 +189,41 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
  .card .orderButton{font-size:9px}
 }
 
+
+/* Final visual balance: larger product photos and aligned compact cards */
+#shop .products{align-items:stretch;gap:14px}
+#shop .card{display:flex;flex-direction:column;min-width:0;height:100%;padding:9px;border-radius:7px}
+#shop .product-media{aspect-ratio:1/1.02;border-radius:5px;background:#12110f}
+#shop .product-media img{width:100%;height:100%;object-fit:contain;padding:0;transform:scale(1.12);transform-origin:center;transition:transform .25s}
+#shop .card:hover .product-media img{transform:scale(1.15)}
+#shop .card h3{font-size:17px;line-height:1.25;margin:10px 2px 3px;min-height:0}
+#shop .card .muted:not(.stock-label){font-size:12px;line-height:1.35;margin:3px 2px;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#shop .card .price{font-size:20px;line-height:1.2;margin:7px 2px 2px}
+#shop .card .stock-label{font-size:11px;line-height:1.3;margin:4px 2px 0}
+#shop .card .orderButton{margin-top:auto;min-height:42px;padding:10px 5px}
+@media(max-width:700px){
+ #shop{padding-top:22px;padding-bottom:28px}
+ #shop h2{margin-bottom:15px}
+ #shop .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #shop .card{padding:7px;border-radius:6px}
+ #shop .product-media{aspect-ratio:1/1.02}
+ #shop .product-media img{transform:scale(1.15)}
+ #shop .card:hover .product-media img{transform:scale(1.18)}
+ #shop .card h3{font-size:clamp(14px,3.8vw,16px);line-height:1.25;margin:8px 2px 3px}
+ #shop .card .muted:not(.stock-label){font-size:11px;line-height:1.35;min-height:2.7em}
+ #shop .card .price{font-size:18px;margin:6px 2px 2px}
+ #shop .card .stock-label{font-size:10px;margin-top:4px}
+ #shop .card .orderButton{min-height:40px;font-size:10px;letter-spacing:.7px}
+}
+@media(max-width:360px){
+ #shop .products{gap:8px}
+ #shop .card{padding:6px}
+ #shop .card h3{font-size:13px}
+ #shop .card .muted:not(.stock-label){font-size:10px}
+ #shop .card .price{font-size:17px}
+ #shop .card .orderButton{font-size:9px}
+}
+
 </style>
 </head>
 <body>
