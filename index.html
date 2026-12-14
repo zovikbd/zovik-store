@@ -417,8 +417,8 @@ async function loadProducts(){
  if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
  box.innerHTML="";
  (data || []).forEach(p=>{p.availableStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));});
- const availableProducts=(data || []).filter(p=>Number(p.availableStock)>0);
- if(availableProducts.length===0){msg.textContent="এই মুহূর্তে বিক্রির জন্য কোনো পণ্য স্টকে নেই।";return;}
+ const availableProducts=data || [];
+ if(availableProducts.length===0){msg.textContent="এই মুহূর্তে কোনো পণ্য পাওয়া যাচ্ছে না।";return;}
  msg.textContent="";
  availableProducts.forEach(p=>{
   const card=document.createElement("div");card.className="card";
