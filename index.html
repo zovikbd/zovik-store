@@ -452,6 +452,18 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 <h3 style="color:var(--gold)">ব্যবসার হিসাব ও রিপোর্ট</h3>
 <div id="businessSummary" class="orderbox">হিসাব লোড হচ্ছে...</div>
+
+<h3 style="color:var(--gold)">স্টক যোগ/সমন্বয়</h3>
+<form id="stockForm">
+<select id="stockProduct" required><option value="">পণ্য নির্বাচন করুন</option></select>
+<select id="stockMovementType"><option value="purchase">নতুন পণ্য কেনা (+)</option><option value="return">রিটার্ন পণ্য (+)</option><option value="adjustment">স্টক সমন্বয় (+/-)</option><option value="damage">নষ্ট/ক্ষতি (-)</option></select>
+<input id="stockQuantityChange" type="number" step="1" placeholder="পরিমাণ (সমন্বয়ে + বা -)" required>
+<input id="stockUnitCost" type="number" min="0" step="0.01" placeholder="প্রতি পিস ক্রয়মূল্য (ঐচ্ছিক)">
+<input id="stockNote" maxlength="300" placeholder="নোট (ঐচ্ছিক)">
+<button class="btn" type="submit">স্টক আপডেট</button>
+</form>
+<p id="stockMessage" class="muted" aria-live="polite"></p>
+<div id="stockMovementList" class="orderbox">স্টক হিসাব লোড হচ্ছে...</div>
 <h3 style="color:var(--gold)">ব্যবসার খরচ যোগ করুন</h3>
 <form id="expenseForm">
 <input id="expenseCategory" maxlength="80" placeholder="খরচের ধরন (যেমন প্যাকেজিং)" required>
@@ -925,15 +937,16 @@ async function loadBusinessManagement(){
  if(!summary||!currentAdmin)return;
  if(SAFE_TEST_MODE){summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";return;}
  summary.textContent="হিসাব লোড হচ্ছে...";
- const [ordersResult,expensesResult,shipmentsResult,productsResult]=await Promise.all([
+ const [ordersResult,expensesResult,shipmentsResult,productsResult,stockResult]=await Promise.all([
   db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,order_items(product_id,quantity,price)").order("created_at",{ascending:false}).limit(500),
   db.from("business_expenses").select("id,category,description,amount,expense_date,payment_method").order("expense_date",{ascending:false}).limit(300),
   db.from("delivery_shipments").select("id,order_id,courier_name,tracking_number,status,delivery_fee,notes").order("created_at",{ascending:false}).limit(200),
-  db.from("products").select("id,name,cost_price")
+  db.from("products").select("id,name,cost_price"),
+  db.from("stock_movements").select("id,product_id,movement_type,quantity_change,unit_cost,note,created_at").order("created_at",{ascending:false}).limit(100)
  ]);
- const err=ordersResult.error||expensesResult.error||shipmentsResult.error||productsResult.error;
+ const err=ordersResult.error||expensesResult.error||shipmentsResult.error||productsResult.error||stockResult.error;
  if(err){console.error("ZOVIK business dashboard error:",err);summary.textContent="হিসাব লোড হয়নি: "+err.message;return;}
- const orders=ordersResult.data||[],expenses=expensesResult.data||[],shipments=shipmentsResult.data||[],products=productsResult.data||[];
+ const orders=ordersResult.data||[],expenses=expensesResult.data||[],shipments=shipmentsResult.data||[],products=productsResult.data||[],stockMoves=stockResult.data||[];
  const delivered=orders.filter(o=>o.status==="delivered");
  const sales=delivered.reduce((s,o)=>s+Number(o.subtotal??o.total??0),0);
  const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
@@ -958,6 +971,11 @@ async function loadBusinessManagement(){
  const keep=orderSelect.value;orderSelect.innerHTML='<option value="">অর্ডার নির্বাচন করুন</option>';
  orders.filter(o=>o.status!=="cancelled").forEach(o=>{const opt=document.createElement("option");opt.value=o.id;opt.textContent=o.customer_name+" · ৳"+o.total+" · "+o.status;orderSelect.appendChild(opt);});
  if(keep)orderSelect.value=keep;
+ const stockSelect=document.getElementById("stockProduct");const stockKeep=stockSelect.value;stockSelect.innerHTML='<option value="">পণ্য নির্বাচন করুন</option>';
+ products.forEach(p=>{const op=document.createElement("option");op.value=p.id;op.textContent=p.name+" · বর্তমান স্টক "+p.stock;stockSelect.appendChild(op);});if(stockKeep)stockSelect.value=stockKeep;
+ const stockBox=document.getElementById("stockMovementList");stockBox.innerHTML="";
+ if(!stockMoves.length)stockBox.textContent="এখনো কোনো স্টক পরিবর্তনের রেকর্ড নেই।";
+ stockMoves.forEach(m=>{const p=productMap.get(m.product_id);const row=document.createElement("div");row.className="orderrow";row.textContent=(p?p.name:"পণ্য")+" · "+m.movement_type+" · "+(m.quantity_change>0?"+":"")+m.quantity_change+" পিস · "+(m.unit_cost===null?"ক্রয়মূল্য নেই":"৳"+m.unit_cost)+" · "+(m.note||"");stockBox.appendChild(row);});
 }
 document.getElementById("expenseForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!currentAdmin||SAFE_TEST_MODE)return;
@@ -976,6 +994,25 @@ document.getElementById("shipmentForm").addEventListener("submit",async e=>{
  button.disabled=true;const {error}=await db.from("delivery_shipments").upsert(payload,{onConflict:"order_id"});button.disabled=false;
  if(error){msg.textContent="ডেলিভারি তথ্য সংরক্ষণ হয়নি: "+error.message;return;}
  msg.textContent="ডেলিভারি তথ্য সংরক্ষণ হয়েছে।";document.getElementById("shipmentTracking").value="";document.getElementById("shipmentNotes").value="";await loadBusinessManagement();
+});
+
+
+document.getElementById("stockForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentAdmin||SAFE_TEST_MODE)return;
+ const msg=document.getElementById("stockMessage"),button=e.currentTarget.querySelector("button");
+ const productId=document.getElementById("stockProduct").value,type=document.getElementById("stockMovementType").value;
+ let qty=Number(document.getElementById("stockQuantityChange").value);
+ const costRaw=document.getElementById("stockUnitCost").value.trim(),cost=costRaw===""?null:Number(costRaw);
+ if(!productId||!Number.isInteger(qty)||qty===0||(cost!==null&&(!Number.isFinite(cost)||cost<0))){msg.textContent="সঠিক পণ্য, পরিমাণ ও ক্রয়মূল্য দিন।";return;}
+ if(type==="purchase"||type==="return")qty=Math.abs(qty);
+ if(type==="damage")qty=-Math.abs(qty);
+ button.disabled=true;
+ const {data,error}=await db.rpc("admin_adjust_stock",{p_product_id:productId,p_quantity_change:qty,p_movement_type:type,p_unit_cost:cost,p_note:document.getElementById("stockNote").value.trim()||null});
+ button.disabled=false;
+ if(error){msg.textContent="স্টক আপডেট হয়নি: "+error.message;return;}
+ msg.textContent="স্টক আপডেট হয়েছে। নতুন স্টক: "+data;
+ document.getElementById("stockQuantityChange").value="";document.getElementById("stockUnitCost").value="";document.getElementById("stockNote").value="";
+ await Promise.all([loadProducts(),loadAdminProducts(),loadBusinessManagement()]);
 });
 
 async function loadAdminProducts(){
