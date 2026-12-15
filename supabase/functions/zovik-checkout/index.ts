@@ -135,5 +135,7 @@ Deno.serve(async (req) => {
       ? error.message : "তথ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।";
     return json(400, { error: safeMessage }, origin);
   }
-  return json(200, { success: true, data }, origin);
+  return json(200, data && typeof data === "object"
+    ? { success: true, ...(data as Record<string, unknown>) }
+    : { success: true, review_id: data }, origin);
 });
