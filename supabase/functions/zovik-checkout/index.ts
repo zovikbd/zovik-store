@@ -9,6 +9,8 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 const ALLOWED_ORIGINS = new Set([
   "https://zovik-store.zovikbd.workers.dev",
   "https://cc0c3c42-zovik-store.zovikbd.workers.dev",
+  // Reserved staging hostname; activate only on the separate staging Worker.
+  "https://zovik-staging.zovikbd.workers.dev",
 ]);
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -28,8 +30,6 @@ const json = (status: number, body: Record<string, unknown>, origin: string) =>
   });
 
 async function keyedHash(value: string): Promise<string> {
-  // HMAC uses the server-only key as a pepper so stored phone hashes cannot be
-  // cheaply reversed by enumerating possible phone numbers.
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(SERVICE_ROLE_KEY),
@@ -77,8 +77,8 @@ Deno.serve(async (req) => {
   const action = body.action;
   const phone = body.p_phone;
   if ((action !== "checkout" && action !== "review") ||
-      !cleanText(phone, 10, 24) || !/^[+0-9().\s-]+$/.test(phone) ||
-      phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15) {
+      !cleanText(phone, 10, 24) || !/^[+0-9().\\s-]+$/.test(phone) ||
+      phone.replace(/\\D/g, "").length < 10 || phone.replace(/\\D/g, "").length > 15) {
     return json(400, { error: "সঠিক তথ্য দিন।" }, origin);
   }
 
@@ -125,11 +125,8 @@ Deno.serve(async (req) => {
     };
   }
 
-  // Do not trust caller-supplied X-Forwarded-For. Use only the platform-provided
-  // connecting-IP header; phone-based throttling remains active if it is absent.
-  const phoneDigits = phone.replace(/\D/g, "");
+  const phoneDigits = phone.replace(/\\D/g, "");
   const trustedIp = req.headers.get("cf-connecting-ip");
-  // Avoid a shared unknown-IP bucket if the platform omits this trusted header.
   const ipHash = await keyedHash("zovik-ip:" + (trustedIp ?? ("no-ip:" + phoneDigits)));
   const phoneHash = await keyedHash("zovik-phone:" + phoneDigits);
   const { data: allowed, error: limitError } = await admin.rpc("consume_zovik_rate_limit", {
