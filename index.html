@@ -334,6 +334,26 @@ nav{flex-wrap:wrap;row-gap:8px}
  #shop .products{grid-template-columns:1fr}
  #shop .product-media{aspect-ratio:1/1.02}
 }
+
+/* Mobile catalogue and unavailable-state clarity */
+#shop .orderButton:disabled{
+ background:#28251f;
+ color:#9e957f;
+ border:1px solid #5a503c;
+ opacity:1;
+ box-shadow:none;
+ cursor:not-allowed;
+}
+@media(max-width:430px){
+ #shop .products{grid-template-columns:1fr;gap:14px}
+ #shop .card{padding:10px}
+ #shop .product-media{aspect-ratio:1/1.02}
+ #shop .card h3{font-size:19px}
+ #shop .card .muted:not(.stock-label){font-size:13px;min-height:0}
+ #shop .card .price{font-size:21px}
+ #shop .card .orderButton{min-height:44px;font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -664,7 +684,7 @@ async function loadProducts(){
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>ORDER NOW</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"UNAVAILABLE":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
   card.querySelector(".detailsButton:not(.addCartButton)").addEventListener("click",()=>{
    document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
    document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
