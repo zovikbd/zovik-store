@@ -955,6 +955,7 @@ async function loadPublicReviews(){
 document.getElementById("reviewForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),msg=document.getElementById("reviewMessage");
+ if(SAFE_TEST_MODE){msg.textContent="SAFE TEST MODE: রিভিউ জমা বন্ধ। কোনো বাস্তব রিভিউ বা ডেটা পরিবর্তন হয়নি।";return;}
  button.disabled=true;msg.textContent="রিভিউ যাচাই করে জমা দেওয়া হচ্ছে...";
  try{
   const {error}=await db.rpc("submit_customer_review",{
@@ -979,6 +980,7 @@ async function checkAdmin(){
 async function loadAdminReviews(){
  const box=document.getElementById("adminReviews");
  if(!box||!currentAdmin)return;
+ if(SAFE_TEST_MODE){box.textContent="SAFE TEST MODE: বাস্তব গ্রাহকের রিভিউ দেখানো বা পরিবর্তন করা হচ্ছে না।";return;}
  const {data,error}=await db.from("product_reviews").select("id,product_name,customer_name,rating,review_text,approved,created_at").order("created_at",{ascending:false}).limit(50);
  if(error){console.error("ZOVIK admin review load error:",error);box.textContent="রিভিউ লোড হয়নি: "+(error.message||"অনুমতির সমস্যা");return;}
  if(!data||!data.length){box.textContent="এখনো কোনো রিভিউ জমা হয়নি।";return;}
@@ -1114,6 +1116,7 @@ async function loadAdminProducts(){
 document.getElementById("addProductForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!currentAdmin)return;
+ if(SAFE_TEST_MODE){document.getElementById("addProductMessage").textContent="SAFE TEST MODE: নতুন পণ্য যোগ বন্ধ। কোনো বাস্তব পণ্য পরিবর্তন হয়নি।";return;}
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),msg=document.getElementById("addProductMessage");
  const name=document.getElementById("newProductName").value.trim();
  const description=document.getElementById("newProductDescription").value.trim();
