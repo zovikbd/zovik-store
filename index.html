@@ -1016,7 +1016,21 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 async function loadBusinessManagement(){
  const summary=document.getElementById("businessSummary");
  if(!summary||!currentAdmin)return;
- if(SAFE_TEST_MODE){summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";return;}
+ if(SAFE_TEST_MODE){
+  summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";
+  const safeMessages=[
+   ["stockMovementList","SAFE TEST MODE: বাস্তব স্টক পরিবর্তনের ইতিহাস দেখানো হচ্ছে না।"],
+   ["shipmentList","SAFE TEST MODE: বাস্তব কুরিয়ার ও ট্র্যাকিং তথ্য দেখানো হচ্ছে না।"],
+   ["customerList","SAFE TEST MODE: বাস্তব গ্রাহকের তথ্য দেখানো হচ্ছে না।"],
+   ["expenseList","SAFE TEST MODE: বাস্তব ব্যবসার খরচ দেখানো হচ্ছে না।"]
+  ];
+  safeMessages.forEach(([id,message])=>{const el=document.getElementById(id);if(el)el.textContent=message;});
+  ["addProductForm","stockForm","expenseForm","shipmentForm"].forEach(id=>{
+   const form=document.getElementById(id);
+   if(form)form.querySelectorAll("input,select,textarea,button").forEach(control=>{control.disabled=true;});
+  });
+  return;
+ }
  summary.textContent="হিসাব লোড হচ্ছে...";
  const [ordersResult,expensesResult,shipmentsResult,productsResult,stockResult]=await Promise.all([
   db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,order_items(cost_price,quantity)").order("created_at",{ascending:false}).limit(500),
