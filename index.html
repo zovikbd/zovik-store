@@ -762,7 +762,7 @@ async function loadProducts(){
    document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
    document.getElementById("detailsPrice").textContent="মূল্য: ৳"+p.price;
    document.getElementById("detailsSizes").textContent="সাইজ: "+(Array.isArray(p.sizes)&&p.sizes.length?p.sizes.join(", "):"তথ্য পাওয়া যায়নি");
-   const realStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));document.getElementById("detailsStock").textContent=SAFE_TEST_MODE?"পরীক্ষার জন্য নমুনা স্টক: "+p.availableStock+" (বাস্তব স্টক: "+realStock+")":(realStock>0?"স্টক আছে: "+realStock:"বর্তমানে স্টকে নেই");
+   const realStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));document.getElementById("detailsStock").textContent=SAFE_TEST_MODE?"পরীক্ষার জন্য নমুনা স্টক: "+p.availableStock+" (বাস্তব স্টক এখানে দেখানো হচ্ছে না)":(realStock>0?"স্টক আছে: "+realStock:"বর্তমানে স্টকে নেই");
    document.getElementById("detailsAddCart").disabled=Number(p.availableStock)<=0;document.getElementById("detailsAddCart").textContent=Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART";
    document.getElementById("detailsAddCart").onclick=()=>{addToCart(p);document.getElementById("productDetails").close();};
    document.getElementById("detailsSizeGuide").onclick=()=>document.getElementById("sizeChartDialog").showModal();
