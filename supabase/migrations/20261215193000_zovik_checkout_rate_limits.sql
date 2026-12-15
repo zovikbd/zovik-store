@@ -49,12 +49,17 @@ begin
           then 1 else public.zovik_request_limits.request_count + 1 end
   returning request_count into v_phone_count;
 
-  return v_ip_count <= 20 and v_phone_count <= case when p_action = 'checkout' then 3 else 3 end;
+  return v_ip_count <= 20 and v_phone_count <= 3;
 end;
 $$;
 
 revoke all on function public.consume_zovik_rate_limit(text,text,text) from public, anon, authenticated;
 grant execute on function public.consume_zovik_rate_limit(text,text,text) to service_role;
+
+-- These SECURITY DEFINER RPCs must not remain directly callable by public clients.
+-- Checkout and review requests now enter through the rate-limited Edge Function only.
+revoke all on function public.place_cart_order(text,text,text,jsonb,text) from public, anon, authenticated;
+revoke all on function public.submit_customer_review(uuid,text,integer,text) from public, anon, authenticated;
 
 -- The Edge Function uses the service role for server-side RPC calls.
 grant execute on function public.place_cart_order(text,text,text,jsonb,text) to service_role;
