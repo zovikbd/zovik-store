@@ -1,7 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+  throw new Error("Missing required Supabase Edge Function environment variables");
+}
+
 const ALLOWED_ORIGINS = new Set([
   "https://zovik-store.zovikbd.workers.dev",
   "https://cc0c3c42-zovik-store.zovikbd.workers.dev",
@@ -88,7 +92,7 @@ Deno.serve(async (req) => {
       return json(400, { error: "অর্ডারের তথ্য সঠিক নয়।" }, origin);
     }
     for (const item of p_items) {
-      if (!item || typeof item !== "object" ||
+      if (!item || typeof item !== "object" || Array.isArray(item) ||
           typeof item.product_id !== "string" ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
           !cleanText(item.size, 1, 30) ||
