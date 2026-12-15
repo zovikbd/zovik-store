@@ -938,10 +938,10 @@ async function loadBusinessManagement(){
  if(SAFE_TEST_MODE){summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";return;}
  summary.textContent="হিসাব লোড হচ্ছে...";
  const [ordersResult,expensesResult,shipmentsResult,productsResult,stockResult]=await Promise.all([
-  db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,order_items(product_id,quantity,price)").order("created_at",{ascending:false}).limit(500),
+  db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,undefined").order("created_at",{ascending:false}).limit(500),
   db.from("business_expenses").select("id,category,description,amount,expense_date,payment_method").order("expense_date",{ascending:false}).limit(300),
   db.from("delivery_shipments").select("id,order_id,courier_name,tracking_number,status,delivery_fee,notes").order("created_at",{ascending:false}).limit(200),
-  db.from("products").select("id,name,cost_price"),
+  db.from("products").select("id,name,cost_price,stock"),
   db.from("stock_movements").select("id,product_id,movement_type,quantity_change,unit_cost,note,created_at").order("created_at",{ascending:false}).limit(100)
  ]);
  const err=ordersResult.error||expensesResult.error||shipmentsResult.error||productsResult.error||stockResult.error;
@@ -952,7 +952,7 @@ async function loadBusinessManagement(){
  const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
  const productMap=new Map(products.map(p=>[p.id,p]));
  let cogs=0,costMissing=false;
- delivered.forEach(o=>(o.order_items||[]).forEach(line=>{const p=productMap.get(line.product_id);if(!p||p.cost_price===null){costMissing=true;}else{cogs+=Number(p.cost_price)*Number(line.quantity);}}));
+ delivered.forEach(o=>(o.order_items||[]).forEach(line=>{if(line.cost_price===null||line.cost_price===undefined){costMissing=true;}else{cogs+=Number(line.cost_price)*Number(line.quantity);}}));
  const profit=sales-cogs-expenseTotal;
  const unpaid=orders.filter(o=>o.status!=="cancelled"&&o.payment_status!=="paid").reduce((s,o)=>s+Number(o.total||0),0);
  const customers=new Map();
