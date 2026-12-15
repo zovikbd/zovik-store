@@ -946,10 +946,10 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
  }
  orderSubmitting=true;button.disabled=true;message.style.color="";message.textContent="অর্ডার জমা হচ্ছে...";
  try{
-  const {data,error}=await db.rpc("place_cart_order",{
-   p_customer_name:name,p_phone:phone,p_address:address,
-   p_items:itemsToSubmit.map(({product_id,size,quantity})=>({product_id,size,quantity})),
-   p_delivery_zone:deliveryZone
+  const {data,error}=await db.functions.invoke("zovik-checkout",{
+   body:{action:"checkout",p_customer_name:name,p_phone:phone,p_address:address,
+    p_items:itemsToSubmit.map(({product_id,size,quantity})=>({product_id,size,quantity})),
+    p_delivery_zone:deliveryZone}
   });
   if(error){
    console.error("Order RPC error:",error);
@@ -987,11 +987,12 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
  if(SAFE_TEST_MODE){msg.textContent="SAFE TEST MODE: রিভিউ জমা বন্ধ। কোনো বাস্তব রিভিউ বা ডেটা পরিবর্তন হয়নি।";return;}
  button.disabled=true;msg.textContent="রিভিউ যাচাই করে জমা দেওয়া হচ্ছে...";
  try{
-  const {error}=await db.rpc("submit_customer_review",{
-   p_order_id:document.getElementById("reviewOrderId").value.trim(),
-   p_phone:document.getElementById("reviewPhone").value.trim(),
-   p_rating:Number(document.getElementById("reviewRating").value),
-   p_review:document.getElementById("reviewText").value.trim()
+  const {error}=await db.functions.invoke("zovik-checkout",{
+   body:{action:"review",
+    p_order_id:document.getElementById("reviewOrderId").value.trim(),
+    p_phone:document.getElementById("reviewPhone").value.trim(),
+    p_rating:Number(document.getElementById("reviewRating").value),
+    p_review:document.getElementById("reviewText").value.trim()}
   });
   if(error){msg.textContent="রিভিউ জমা হয়নি: "+(error.message||"তথ্য যাচাই করা যায়নি");return;}
   msg.textContent="ধন্যবাদ! আপনার রিভিউ জমা হয়েছে। যাচাই ও অনুমোদনের পর ওয়েবসাইটে দেখানো হবে।";
