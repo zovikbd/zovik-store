@@ -438,6 +438,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <input id="newProductName" type="text" maxlength="120" placeholder="পণ্যের নাম" required>
 <textarea id="newProductDescription" maxlength="1500" placeholder="পণ্যের বিবরণ"></textarea>
 <input id="newProductPrice" type="number" min="1" step="0.01" placeholder="দাম (৳)" required>
+<input id="newProductCost" type="number" min="0" step="0.01" placeholder="ক্রয়মূল্য (৳) — জানা থাকলে দিন">
 <input id="newProductImage" type="url" placeholder="ছবির Public URL (ঐচ্ছিক)">
 <input id="newProductSizes" type="text" maxlength="100" placeholder="সাইজ: M, L, XL, XXL">
 <input id="newProductStock" type="number" min="0" max="100000" step="1" value="0" placeholder="প্রকৃত স্টক" required>
@@ -447,7 +448,37 @@ nav{flex-wrap:wrap;row-gap:8px}
 <h3 style="color:var(--gold)">পণ্যের তালিকা</h3><div id="adminProducts" class="orderbox">পণ্য লোড হচ্ছে...</div>
 <button class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
 <button class="btn smallbtn" id="logout">Logout</button>
-<div id="ordersList" class="orderbox"></div><h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
+<div id="ordersList" class="orderbox"></div>
+
+<h3 style="color:var(--gold)">ব্যবসার হিসাব ও রিপোর্ট</h3>
+<div id="businessSummary" class="orderbox">হিসাব লোড হচ্ছে...</div>
+<h3 style="color:var(--gold)">ব্যবসার খরচ যোগ করুন</h3>
+<form id="expenseForm">
+<input id="expenseCategory" maxlength="80" placeholder="খরচের ধরন (যেমন প্যাকেজিং)" required>
+<input id="expenseDescription" maxlength="300" placeholder="খরচের বিবরণ" required>
+<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ" required>
+<input id="expenseDate" type="date" required>
+<select id="expensePayment"><option value="cash">নগদ</option><option value="bank">ব্যাংক</option><option value="mobile_finance">মোবাইল ফাইন্যান্স</option><option value="other">অন্যান্য</option></select>
+<button class="btn" type="submit">খরচ সংরক্ষণ</button>
+</form>
+<p id="expenseMessage" class="muted" aria-live="polite"></p>
+<h3 style="color:var(--gold)">কুরিয়ার ও ট্র্যাকিং</h3>
+<form id="shipmentForm">
+<select id="shipmentOrder" required><option value="">অর্ডার নির্বাচন করুন</option></select>
+<input id="shipmentCourier" maxlength="80" value="Pathao" placeholder="কুরিয়ার" required>
+<input id="shipmentTracking" maxlength="120" placeholder="ট্র্যাকিং নম্বর">
+<select id="shipmentStatus"><option value="not_booked">বুকিং হয়নি</option><option value="booked">বুকিং হয়েছে</option><option value="picked_up">পণ্য সংগ্রহ</option><option value="in_transit">পথে আছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="returned">ফেরত</option><option value="cancelled">বাতিল</option></select>
+<input id="shipmentFee" type="number" min="0" step="0.01" value="0" placeholder="কুরিয়ার খরচ">
+<textarea id="shipmentNotes" maxlength="500" placeholder="নোট (ঐচ্ছিক)"></textarea>
+<button class="btn" type="submit">ডেলিভারি তথ্য সংরক্ষণ</button>
+</form>
+<p id="shipmentMessage" class="muted" aria-live="polite"></p>
+<div id="shipmentList" class="orderbox">ডেলিভারি তথ্য লোড হচ্ছে...</div>
+<h3 style="color:var(--gold)">গ্রাহক তালিকা</h3>
+<div id="customerList" class="orderbox">গ্রাহক তথ্য লোড হচ্ছে...</div>
+<h3 style="color:var(--gold)">খরচের তালিকা</h3>
+<div id="expenseList" class="orderbox">খরচের তালিকা লোড হচ্ছে...</div>
+<h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
 </div>
 </section>
 <section id="privacy">
@@ -852,7 +883,7 @@ async function checkAdmin(){
  if(error||!user){showLogin();return;}
  const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(roleError||!data){await db.auth.signOut();showLogin();return;}
- currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts()]);
+ currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement()]);
 }
 async function loadAdminReviews(){
  const box=document.getElementById("adminReviews");
@@ -888,10 +919,69 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   msg.textContent="লগইন সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
  }finally{if(submit)submit.disabled=false;}
 });
+
+async function loadBusinessManagement(){
+ const summary=document.getElementById("businessSummary");
+ if(!summary||!currentAdmin)return;
+ if(SAFE_TEST_MODE){summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";return;}
+ summary.textContent="হিসাব লোড হচ্ছে...";
+ const [ordersResult,expensesResult,shipmentsResult,productsResult]=await Promise.all([
+  db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,order_items(product_id,quantity,price)").order("created_at",{ascending:false}).limit(500),
+  db.from("business_expenses").select("id,category,description,amount,expense_date,payment_method").order("expense_date",{ascending:false}).limit(300),
+  db.from("delivery_shipments").select("id,order_id,courier_name,tracking_number,status,delivery_fee,notes").order("created_at",{ascending:false}).limit(200),
+  db.from("products").select("id,name,cost_price")
+ ]);
+ const err=ordersResult.error||expensesResult.error||shipmentsResult.error||productsResult.error;
+ if(err){console.error("ZOVIK business dashboard error:",err);summary.textContent="হিসাব লোড হয়নি: "+err.message;return;}
+ const orders=ordersResult.data||[],expenses=expensesResult.data||[],shipments=shipmentsResult.data||[],products=productsResult.data||[];
+ const delivered=orders.filter(o=>o.status==="delivered");
+ const sales=delivered.reduce((s,o)=>s+Number(o.subtotal??o.total??0),0);
+ const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+ const productMap=new Map(products.map(p=>[p.id,p]));
+ let cogs=0,costMissing=false;
+ delivered.forEach(o=>(o.order_items||[]).forEach(line=>{const p=productMap.get(line.product_id);if(!p||p.cost_price===null){costMissing=true;}else{cogs+=Number(p.cost_price)*Number(line.quantity);}}));
+ const profit=sales-cogs-expenseTotal;
+ const unpaid=orders.filter(o=>o.status!=="cancelled"&&o.payment_status!=="paid").reduce((s,o)=>s+Number(o.total||0),0);
+ const customers=new Map();
+ orders.forEach(o=>{const key=String(o.phone||"");if(!key)return;const old=customers.get(key)||{name:o.customer_name,phone:o.phone,count:0,total:0,last:o.created_at};old.count++;old.total+=Number(o.total||0);if(o.created_at>old.last){old.last=o.created_at;old.name=o.customer_name;}customers.set(key,old);});
+ summary.innerHTML="<p><b>সম্পন্ন অর্ডারের বিক্রয়:</b> ৳"+sales.toFixed(2)+"</p><p><b>মোট খরচ:</b> ৳"+expenseTotal.toFixed(2)+"</p><p><b>পণ্যের ক্রয়মূল্য:</b> "+(costMissing?"কিছু পণ্যের ক্রয়মূল্য যোগ করা হয়নি":"৳"+cogs.toFixed(2))+"</p><p><b>আনুমানিক লাভ:</b> "+(costMissing?"সঠিক লাভ জানতে সব পণ্যের ক্রয়মূল্য যোগ করুন":"৳"+profit.toFixed(2))+"</p><p><b>বকেয়া COD/পেমেন্ট:</b> ৳"+unpaid.toFixed(2)+"</p><p><b>মোট অর্ডার:</b> "+orders.length+" | <b>গ্রাহক:</b> "+customers.size+" | <b>ডেলিভারি রেকর্ড:</b> "+shipments.length+"</p>";
+ const customerBox=document.getElementById("customerList");customerBox.innerHTML="";
+ if(!customers.size)customerBox.textContent="এখনো কোনো গ্রাহকের অর্ডার নেই।";
+ [...customers.values()].sort((a,b)=>b.last.localeCompare(a.last)).forEach(x=>{const row=document.createElement("div");row.className="orderrow";row.textContent=x.name+" · "+x.phone+" · অর্ডার "+x.count+"টি · মোট ৳"+x.total.toFixed(2);customerBox.appendChild(row);});
+ const expenseBox=document.getElementById("expenseList");expenseBox.innerHTML="";
+ if(!expenses.length)expenseBox.textContent="এখনো কোনো ব্যবসায়িক খরচ যোগ হয়নি।";
+ expenses.forEach(x=>{const row=document.createElement("div");row.className="orderrow";row.textContent=x.expense_date+" · "+x.category+" · "+x.description+" · ৳"+Number(x.amount).toFixed(2);expenseBox.appendChild(row);});
+ const shipmentBox=document.getElementById("shipmentList");shipmentBox.innerHTML="";
+ if(!shipments.length)shipmentBox.textContent="এখনো কোনো কুরিয়ার রেকর্ড নেই।";
+ shipments.forEach(x=>{const order=orders.find(o=>o.id===x.order_id);const row=document.createElement("div");row.className="orderrow";row.textContent=(order?order.customer_name+" · ":"")+"কুরিয়ার: "+x.courier_name+" · ট্র্যাকিং: "+(x.tracking_number||"নেই")+" · অবস্থা: "+x.status+" · চার্জ: ৳"+x.delivery_fee;shipmentBox.appendChild(row);});
+ const orderSelect=document.getElementById("shipmentOrder");
+ const keep=orderSelect.value;orderSelect.innerHTML='<option value="">অর্ডার নির্বাচন করুন</option>';
+ orders.filter(o=>o.status!=="cancelled").forEach(o=>{const opt=document.createElement("option");opt.value=o.id;opt.textContent=o.customer_name+" · ৳"+o.total+" · "+o.status;orderSelect.appendChild(opt);});
+ if(keep)orderSelect.value=keep;
+}
+document.getElementById("expenseForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentAdmin||SAFE_TEST_MODE)return;
+ const msg=document.getElementById("expenseMessage"),button=e.currentTarget.querySelector("button");
+ const payload={category:document.getElementById("expenseCategory").value.trim(),description:document.getElementById("expenseDescription").value.trim(),amount:Number(document.getElementById("expenseAmount").value),expense_date:document.getElementById("expenseDate").value||new Date().toISOString().slice(0,10),payment_method:document.getElementById("expensePayment").value};
+ if(!payload.category||!payload.description||!Number.isFinite(payload.amount)||payload.amount<=0){msg.textContent="সঠিক খরচের তথ্য দিন।";return;}
+ button.disabled=true;const {error}=await db.from("business_expenses").insert(payload);button.disabled=false;
+ if(error){msg.textContent="খরচ সংরক্ষণ হয়নি: "+error.message;return;}
+ e.currentTarget.reset();msg.textContent="খরচ সংরক্ষণ হয়েছে।";await loadBusinessManagement();
+});
+document.getElementById("shipmentForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentAdmin||SAFE_TEST_MODE)return;
+ const msg=document.getElementById("shipmentMessage"),button=e.currentTarget.querySelector("button");
+ const payload={order_id:document.getElementById("shipmentOrder").value,courier_name:document.getElementById("shipmentCourier").value.trim(),tracking_number:document.getElementById("shipmentTracking").value.trim()||null,status:document.getElementById("shipmentStatus").value,delivery_fee:Number(document.getElementById("shipmentFee").value||0),notes:document.getElementById("shipmentNotes").value.trim()||null};
+ if(!payload.order_id||!payload.courier_name||!Number.isFinite(payload.delivery_fee)||payload.delivery_fee<0){msg.textContent="সঠিক ডেলিভারি তথ্য দিন।";return;}
+ button.disabled=true;const {error}=await db.from("delivery_shipments").upsert(payload,{onConflict:"order_id"});button.disabled=false;
+ if(error){msg.textContent="ডেলিভারি তথ্য সংরক্ষণ হয়নি: "+error.message;return;}
+ msg.textContent="ডেলিভারি তথ্য সংরক্ষণ হয়েছে।";document.getElementById("shipmentTracking").value="";document.getElementById("shipmentNotes").value="";await loadBusinessManagement();
+});
+
 async function loadAdminProducts(){
  const box=document.getElementById("adminProducts");
  if(!box||!currentAdmin)return;
- const {data,error}=await db.from("products").select("id,name,price,stock,reserved_stock,active").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await db.from("products").select("id,name,price,cost_price,stock,reserved_stock,active").order("created_at",{ascending:false}).limit(100);
  if(error){box.textContent="পণ্য লোড হয়নি: "+(error.message||"অনুমতির সমস্যা");return;}
  box.innerHTML="";
  if(!data||!data.length){box.textContent="এখনো কোনো পণ্য নেই।";return;}
@@ -899,7 +989,7 @@ async function loadAdminProducts(){
   const row=document.createElement("div");row.className="orderrow";
   const title=document.createElement("b");title.textContent=p.name;
   const details=document.createElement("p");details.className="muted";
-  details.textContent="দাম: ৳"+p.price+" | স্টক: "+p.stock+" | সংরক্ষিত: "+(p.reserved_stock||0)+" | "+(p.active?"সক্রিয়":"নিষ্ক্রিয়");
+  details.textContent="বিক্রয়মূল্য: ৳"+p.price+" | ক্রয়মূল্য: "+(p.cost_price===null?"যোগ করা হয়নি":"৳"+p.cost_price)+" | স্টক: "+p.stock+" | সংরক্ষিত: "+(p.reserved_stock||0)+" | "+(p.active?"সক্রিয়":"নিষ্ক্রিয়");
   row.append(title,details);box.appendChild(row);
  });
 }
@@ -914,13 +1004,15 @@ document.getElementById("addProductForm").addEventListener("submit",async e=>{
  const sizesText=document.getElementById("newProductSizes").value.trim();
  const sizes=sizesText?sizesText.split(",").map(v=>v.trim()).filter(Boolean):[];
  const stock=Number(document.getElementById("newProductStock").value);
- if(name.length<2||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0||stock>100000||sizes.length>20||sizes.some(v=>v.length>20)){
+ const costRaw=document.getElementById("newProductCost").value.trim();
+ const costPrice=costRaw===""?null:Number(costRaw);
+ if(name.length<2||!Number.isFinite(price)||price<=0||(costPrice!==null&&(!Number.isFinite(costPrice)||costPrice<0))||!Number.isInteger(stock)||stock<0||stock>100000||sizes.length>20||sizes.some(v=>v.length>20)){
   msg.textContent="পণ্যের নাম, সঠিক দাম, সাইজ ও প্রকৃত স্টক পরীক্ষা করুন।";return;
  }
  if(imageUrl){try{const u=new URL(imageUrl);if(u.protocol!=="https:")throw new Error("https required");}catch(_){msg.textContent="ছবির Public URL সঠিক HTTPS লিংক হতে হবে।";return;}}
  button.disabled=true;msg.textContent="পণ্য যোগ হচ্ছে...";
  try{
-  const {data,error}=await db.from("products").insert({name,description:description||null,price,image_url:imageUrl||null,sizes,stock,active:true}).select("id,name").single();
+  const {data,error}=await db.from("products").insert({name,description:description||null,price,cost_price:costPrice,image_url:imageUrl||null,sizes,stock,active:true}).select("id,name").single();
   if(error)throw error;
   msg.textContent="পণ্য যোগ হয়েছে: "+data.name+"।";
   form.reset();document.getElementById("newProductStock").value="0";
@@ -955,7 +1047,7 @@ async function loadOrders(){
   item.append(select,update);box.appendChild(item);
  });
 }
-document.getElementById("refreshOrders").onclick=()=>Promise.all([loadOrders(),loadAdminReviews()]);
+document.getElementById("refreshOrders").onclick=()=>Promise.all([loadOrders(),loadAdminReviews(),loadBusinessManagement()]);
 document.getElementById("logout").onclick=async()=>{await db.auth.signOut();showLogin();};
 loadProducts();loadPublicReviews();checkAdmin();
 </script>
