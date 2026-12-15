@@ -1,0 +1,26 @@
+name: Deploy ZOVIK Staging Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zovik-staging-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy staging Worker only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v4
+
+      - name: Deploy dedicated staging Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy cloudflare/zovik-staging-worker.js --name muddy-haze-5ca6zovik-staging --compatibility-date 2026-12-15
