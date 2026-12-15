@@ -1,6 +1,9 @@
 name: Deploy ZOVIK Staging Worker
 
 on:
+  push:
+    branches:
+      - staging/zovik-checkout
   workflow_dispatch:
 
 permissions:
@@ -17,6 +20,8 @@ jobs:
     steps:
       - name: Check out staging branch
         uses: actions/checkout@v4
+        with:
+          ref: staging/zovik-checkout
 
       - name: Deploy dedicated staging Worker
         uses: cloudflare/wrangler-action@v3
