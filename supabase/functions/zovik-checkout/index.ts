@@ -23,8 +23,17 @@ const json = (status: number, body: Record<string, unknown>, origin: string) =>
     },
   });
 
-async function sha256(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+async function keyedHash(value: string): Promise<string> {
+  // HMAC uses the server-only key as a pepper so stored phone hashes cannot be
+  // cheaply reversed by enumerating possible phone numbers.
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(SERVICE_ROLE_KEY),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -117,8 +126,8 @@ Deno.serve(async (req) => {
   const phoneDigits = phone.replace(/\D/g, "");
   const trustedIp = req.headers.get("cf-connecting-ip");
   // Avoid a shared unknown-IP bucket if the platform omits this trusted header.
-  const ipHash = await sha256("zovik:" + (trustedIp ?? ("no-ip:" + phoneDigits)));
-  const phoneHash = await sha256("zovik:" + phoneDigits);
+  const ipHash = await keyedHash("zovik-ip:" + (trustedIp ?? ("no-ip:" + phoneDigits)));
+  const phoneHash = await keyedHash("zovik-phone:" + phoneDigits);
   const { data: allowed, error: limitError } = await admin.rpc("consume_zovik_rate_limit", {
     p_ip_hash: ipHash,
     p_phone_hash: phoneHash,
