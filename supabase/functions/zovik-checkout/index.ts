@@ -114,9 +114,11 @@ Deno.serve(async (req) => {
 
   // Do not trust caller-supplied X-Forwarded-For. Use only the platform-provided
   // connecting-IP header; phone-based throttling remains active if it is absent.
-  const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
-  const ipHash = await sha256("zovik:" + ip);
-  const phoneHash = await sha256("zovik:" + phone.replace(/\D/g, ""));
+  const phoneDigits = phone.replace(/\D/g, "");
+  const trustedIp = req.headers.get("cf-connecting-ip");
+  // Avoid a shared unknown-IP bucket if the platform omits this trusted header.
+  const ipHash = await sha256("zovik:" + (trustedIp ?? ("no-ip:" + phoneDigits)));
+  const phoneHash = await sha256("zovik:" + phoneDigits);
   const { data: allowed, error: limitError } = await admin.rpc("consume_zovik_rate_limit", {
     p_ip_hash: ipHash,
     p_phone_hash: phoneHash,
