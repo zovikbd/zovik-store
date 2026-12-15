@@ -77,8 +77,8 @@ Deno.serve(async (req) => {
   const action = body.action;
   const phone = body.p_phone;
   if ((action !== "checkout" && action !== "review") ||
-      !cleanText(phone, 10, 24) || !/^[+0-9().\\s-]+$/.test(phone) ||
-      phone.replace(/\\D/g, "").length < 10 || phone.replace(/\\D/g, "").length > 15) {
+      !cleanText(phone, 10, 24) || !/^[+0-9().\s-]+$/.test(phone) ||
+      phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15) {
     return json(400, { error: "সঠিক তথ্য দিন।" }, origin);
   }
 
@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
     };
   }
 
-  const phoneDigits = phone.replace(/\\D/g, "");
+  const phoneDigits = phone.replace(/\D/g, "");
   const trustedIp = req.headers.get("cf-connecting-ip");
   const ipHash = await keyedHash("zovik-ip:" + (trustedIp ?? ("no-ip:" + phoneDigits)));
   const phoneHash = await keyedHash("zovik-phone:" + phoneDigits);
