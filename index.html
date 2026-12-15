@@ -947,9 +947,11 @@ async function loadBusinessManagement(){
  const err=ordersResult.error||expensesResult.error||shipmentsResult.error||productsResult.error||stockResult.error;
  if(err){console.error("ZOVIK business dashboard error:",err);summary.textContent="হিসাব লোড হয়নি: "+err.message;return;}
  const orders=ordersResult.data||[],expenses=expensesResult.data||[],shipments=shipmentsResult.data||[],products=productsResult.data||[],stockMoves=stockResult.data||[];
- const delivered=orders.filter(o=>o.status==="delivered");
- const sales=delivered.reduce((s,o)=>s+Number(o.subtotal??o.total??0),0);
- const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+ const delivered=orders.filter(o=>o.status==="delivered"&&o.payment_status==="paid");
+ const sales=delivered.reduce((s,o)=>s+Number(o.total||0),0);
+ const manualExpenses=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+ const courierCosts=shipments.filter(x=>["booked","picked_up","in_transit","delivered","returned"].includes(x.status)).reduce((s,x)=>s+Number(x.delivery_fee||0),0);
+ const expenseTotal=manualExpenses+courierCosts;
  const productMap=new Map(products.map(p=>[p.id,p]));
  let cogs=0,costMissing=false;
  delivered.forEach(o=>(o.order_items||[]).forEach(line=>{if(line.cost_price===null||line.cost_price===undefined){costMissing=true;}else{cogs+=Number(line.cost_price)*Number(line.quantity);}}));
@@ -957,7 +959,7 @@ async function loadBusinessManagement(){
  const unpaid=orders.filter(o=>o.status!=="cancelled"&&o.payment_status!=="paid").reduce((s,o)=>s+Number(o.total||0),0);
  const customers=new Map();
  orders.forEach(o=>{const key=String(o.phone||"");if(!key)return;const old=customers.get(key)||{name:o.customer_name,phone:o.phone,count:0,total:0,last:o.created_at};old.count++;old.total+=Number(o.total||0);if(o.created_at>old.last){old.last=o.created_at;old.name=o.customer_name;}customers.set(key,old);});
- summary.innerHTML="<p><b>সম্পন্ন অর্ডারের বিক্রয়:</b> ৳"+sales.toFixed(2)+"</p><p><b>মোট খরচ:</b> ৳"+expenseTotal.toFixed(2)+"</p><p><b>পণ্যের ক্রয়মূল্য:</b> "+(costMissing?"কিছু পণ্যের ক্রয়মূল্য যোগ করা হয়নি":"৳"+cogs.toFixed(2))+"</p><p><b>আনুমানিক লাভ:</b> "+(costMissing?"সঠিক লাভ জানতে সব পণ্যের ক্রয়মূল্য যোগ করুন":"৳"+profit.toFixed(2))+"</p><p><b>বকেয়া COD/পেমেন্ট:</b> ৳"+unpaid.toFixed(2)+"</p><p><b>মোট অর্ডার:</b> "+orders.length+" | <b>গ্রাহক:</b> "+customers.size+" | <b>ডেলিভারি রেকর্ড:</b> "+shipments.length+"</p>";
+ summary.innerHTML="<p><b>ডেলিভার্ড ও পেমেন্ট-সম্পন্ন বিক্রয়:</b> ৳"+sales.toFixed(2)+"</p><p><b>অন্যান্য ব্যবসায়িক খরচ:</b> ৳"+manualExpenses.toFixed(2)+"</p><p><b>কুরিয়ার খরচ:</b> ৳"+courierCosts.toFixed(2)+"</p><p><b>মোট খরচ:</b> ৳"+expenseTotal.toFixed(2)+"</p><p><b>পণ্যের ক্রয়মূল্য:</b> "+(costMissing?"কিছু পণ্যের ক্রয়মূল্য যোগ করা হয়নি":"৳"+cogs.toFixed(2))+"</p><p><b>আনুমানিক লাভ:</b> "+(costMissing?"সঠিক লাভ জানতে সব পণ্যের ক্রয়মূল্য যোগ করুন":"৳"+profit.toFixed(2))+"</p><p><b>বকেয়া COD/পেমেন্ট:</b> ৳"+unpaid.toFixed(2)+"</p><p><b>মোট অর্ডার:</b> "+orders.length+" | <b>গ্রাহক:</b> "+customers.size+" | <b>ডেলিভারি রেকর্ড:</b> "+shipments.length+"</p>";
  const customerBox=document.getElementById("customerList");customerBox.innerHTML="";
  if(!customers.size)customerBox.textContent="এখনো কোনো গ্রাহকের অর্ডার নেই।";
  [...customers.values()].sort((a,b)=>b.last.localeCompare(a.last)).forEach(x=>{const row=document.createElement("div");row.className="orderrow";row.textContent=x.name+" · "+x.phone+" · অর্ডার "+x.count+"টি · মোট ৳"+x.total.toFixed(2);customerBox.appendChild(row);});
