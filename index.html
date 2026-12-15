@@ -664,7 +664,7 @@ async function loadProducts(){
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>ORDER NOW</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
   card.querySelector(".detailsButton:not(.addCartButton)").addEventListener("click",()=>{
    document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
    document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
