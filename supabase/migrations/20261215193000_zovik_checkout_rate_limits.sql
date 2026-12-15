@@ -55,3 +55,7 @@ $$;
 
 revoke all on function public.consume_zovik_rate_limit(text,text,text) from public, anon, authenticated;
 grant execute on function public.consume_zovik_rate_limit(text,text,text) to service_role;
+
+-- The Edge Function uses the service role for server-side RPC calls.
+grant execute on function public.place_cart_order(text,text,text,jsonb,text) to service_role;
+grant execute on function public.submit_customer_review(uuid,text,integer,text) to service_role;
