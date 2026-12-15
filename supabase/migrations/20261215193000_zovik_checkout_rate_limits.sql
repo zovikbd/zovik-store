@@ -1,9 +1,13 @@
--- ZOVIK checkout/review request throttling. Apply only after reviewing in a non-production project.
+-- ZOVIK checkout/review rate-limit infrastructure.
+-- This first-stage migration is safe to apply BEFORE the Edge Function is deployed.
+-- Keep public checkout RPC permissions unchanged until the new Edge Function and frontend are verified.
+
 create table if not exists public.zovik_request_limits (
   rate_limit_key text primary key,
   window_started_at timestamptz not null,
   request_count integer not null check (request_count >= 0)
 );
+
 alter table public.zovik_request_limits enable row level security;
 revoke all on table public.zovik_request_limits from public, anon, authenticated;
 grant all on table public.zovik_request_limits to service_role;
@@ -55,12 +59,3 @@ $$;
 
 revoke all on function public.consume_zovik_rate_limit(text,text,text) from public, anon, authenticated;
 grant execute on function public.consume_zovik_rate_limit(text,text,text) to service_role;
-
--- These SECURITY DEFINER RPCs must not remain directly callable by public clients.
--- Checkout and review requests now enter through the rate-limited Edge Function only.
-revoke all on function public.place_cart_order(text,text,text,jsonb,text) from public, anon, authenticated;
-revoke all on function public.submit_customer_review(uuid,text,integer,text) from public, anon, authenticated;
-
--- The Edge Function uses the service role for server-side RPC calls.
-grant execute on function public.place_cart_order(text,text,text,jsonb,text) to service_role;
-grant execute on function public.submit_customer_review(uuid,text,integer,text) to service_role;
