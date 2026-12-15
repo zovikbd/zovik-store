@@ -433,6 +433,18 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="panel hidden" id="dashboard">
 <h3 style="color:var(--gold)">Admin Dashboard</h3>
 <a id="testModeToggle" class="mode-link" href="#" rel="nofollow">OPEN SAFE TEST MODE</a>
+<h3 style="color:var(--gold)">নতুন পণ্য যোগ করুন</h3>
+<form id="addProductForm">
+<input id="newProductName" type="text" maxlength="120" placeholder="পণ্যের নাম" required>
+<textarea id="newProductDescription" maxlength="1500" placeholder="পণ্যের বিবরণ"></textarea>
+<input id="newProductPrice" type="number" min="1" step="0.01" placeholder="দাম (৳)" required>
+<input id="newProductImage" type="url" placeholder="ছবির Public URL (ঐচ্ছিক)">
+<input id="newProductSizes" type="text" maxlength="100" placeholder="সাইজ: M, L, XL, XXL">
+<input id="newProductStock" type="number" min="0" max="100000" step="1" value="0" placeholder="প্রকৃত স্টক" required>
+<button class="btn" type="submit">ADD PRODUCT</button>
+</form>
+<p id="addProductMessage" class="muted" aria-live="polite"></p>
+<h3 style="color:var(--gold)">পণ্যের তালিকা</h3><div id="adminProducts" class="orderbox">পণ্য লোড হচ্ছে...</div>
 <button class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
 <button class="btn smallbtn" id="logout">Logout</button>
 <div id="ordersList" class="orderbox"></div><h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
@@ -840,7 +852,7 @@ async function checkAdmin(){
  if(error||!user){showLogin();return;}
  const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(roleError||!data){await db.auth.signOut();showLogin();return;}
- currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews()]);
+ currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts()]);
 }
 async function loadAdminReviews(){
  const box=document.getElementById("adminReviews");
@@ -875,6 +887,46 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   console.error("ZOVIK admin login error:",error);
   msg.textContent="লগইন সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
  }finally{if(submit)submit.disabled=false;}
+});
+async function loadAdminProducts(){
+ const box=document.getElementById("adminProducts");
+ if(!box||!currentAdmin)return;
+ const {data,error}=await db.from("products").select("id,name,price,stock,reserved_stock,active").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="পণ্য লোড হয়নি: "+(error.message||"অনুমতির সমস্যা");return;}
+ box.innerHTML="";
+ if(!data||!data.length){box.textContent="এখনো কোনো পণ্য নেই।";return;}
+ data.forEach(p=>{
+  const row=document.createElement("div");row.className="orderrow";
+  const title=document.createElement("b");title.textContent=p.name;
+  const details=document.createElement("p");details.className="muted";
+  details.textContent="দাম: ৳"+p.price+" | স্টক: "+p.stock+" | সংরক্ষিত: "+(p.reserved_stock||0)+" | "+(p.active?"সক্রিয়":"নিষ্ক্রিয়");
+  row.append(title,details);box.appendChild(row);
+ });
+}
+document.getElementById("addProductForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentAdmin)return;
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),msg=document.getElementById("addProductMessage");
+ const name=document.getElementById("newProductName").value.trim();
+ const description=document.getElementById("newProductDescription").value.trim();
+ const price=Number(document.getElementById("newProductPrice").value);
+ const imageUrl=document.getElementById("newProductImage").value.trim();
+ const sizesText=document.getElementById("newProductSizes").value.trim();
+ const sizes=sizesText?sizesText.split(",").map(v=>v.trim()).filter(Boolean):[];
+ const stock=Number(document.getElementById("newProductStock").value);
+ if(name.length<2||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0||stock>100000||sizes.length>20||sizes.some(v=>v.length>20)){
+  msg.textContent="পণ্যের নাম, সঠিক দাম, সাইজ ও প্রকৃত স্টক পরীক্ষা করুন।";return;
+ }
+ if(imageUrl){try{const u=new URL(imageUrl);if(u.protocol!=="https:")throw new Error("https required");}catch(_){msg.textContent="ছবির Public URL সঠিক HTTPS লিংক হতে হবে।";return;}}
+ button.disabled=true;msg.textContent="পণ্য যোগ হচ্ছে...";
+ try{
+  const {data,error}=await db.from("products").insert({name,description:description||null,price,image_url:imageUrl||null,sizes,stock,active:true}).select("id,name").single();
+  if(error)throw error;
+  msg.textContent="পণ্য যোগ হয়েছে: "+data.name+"।";
+  form.reset();document.getElementById("newProductStock").value="0";
+  await Promise.all([loadProducts(),loadAdminProducts()]);
+ }catch(error){console.error("ZOVIK add product error:",error);msg.textContent="পণ্য যোগ হয়নি: "+(error.message||"অনুমতির সমস্যা");}
+ finally{button.disabled=false;}
 });
 async function loadOrders(){
  const box=document.getElementById("ordersList");box.textContent="অর্ডার লোড হচ্ছে...";
