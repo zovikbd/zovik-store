@@ -1,0 +1,139 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const ALLOWED_ORIGINS = new Set([
+  "https://zovik-store.zovikbd.workers.dev",
+  "https://cc0c3c42-zovik-store.zovikbd.workers.dev",
+]);
+const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+const json = (status: number, body: Record<string, unknown>, origin: string) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": origin,
+      "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "vary": "Origin",
+      "cache-control": "no-store",
+    },
+  });
+
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cleanText(value: unknown, min: number, max: number): value is string {
+  return typeof value === "string" && value.trim().length >= min &&
+    value.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("origin") ?? "";
+  if (!ALLOWED_ORIGINS.has(origin)) return new Response("Forbidden", { status: 403 });
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-origin": origin,
+        "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "vary": "Origin",
+      },
+    });
+  }
+  if (req.method !== "POST") return json(405, { error: "Method not allowed" }, origin);
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (contentLength > 16_384) return json(413, { error: "Request too large" }, origin);
+
+  let body: Record<string, unknown>;
+  try {
+    const raw = await req.text();
+    if (raw.length > 16_384) return json(413, { error: "Request too large" }, origin);
+    body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("bad body");
+  } catch {
+    return json(400, { error: "Invalid request" }, origin);
+  }
+
+  const action = body.action;
+  const phone = body.p_phone;
+  if ((action !== "checkout" && action !== "review") ||
+      !cleanText(phone, 10, 24) || !/^[+0-9().\s-]+$/.test(phone) ||
+      phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15) {
+    return json(400, { error: "সঠিক তথ্য দিন।" }, origin);
+  }
+
+  let rpcName: string;
+  let rpcArgs: Record<string, unknown>;
+  if (action === "checkout") {
+    const { p_customer_name, p_address, p_items, p_delivery_zone } = body;
+    if (!cleanText(p_customer_name, 2, 100) || !cleanText(p_address, 5, 500) ||
+        !Array.isArray(p_items) || p_items.length < 1 || p_items.length > 10 ||
+        !["dhaka", "sub_dhaka", "outside_dhaka"].includes(String(p_delivery_zone))) {
+      return json(400, { error: "অর্ডারের তথ্য সঠিক নয়।" }, origin);
+    }
+    for (const item of p_items) {
+      if (!item || typeof item !== "object" ||
+          typeof item.product_id !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.product_id) ||
+          !cleanText(item.size, 1, 30) ||
+          !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10) {
+        return json(400, { error: "কার্টের তথ্য সঠিক নয়।" }, origin);
+      }
+    }
+    rpcName = "place_cart_order";
+    rpcArgs = {
+      p_customer_name: p_customer_name.trim(),
+      p_phone: phone.trim(),
+      p_address: p_address.trim(),
+      p_items,
+      p_delivery_zone,
+    };
+  } else {
+    const { p_order_id, p_rating, p_review } = body;
+    if (typeof p_order_id !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p_order_id) ||
+        !Number.isInteger(p_rating) || p_rating < 1 || p_rating > 5 ||
+        !cleanText(p_review, 5, 1000)) {
+      return json(400, { error: "রিভিউয়ের তথ্য সঠিক নয়।" }, origin);
+    }
+    rpcName = "submit_customer_review";
+    rpcArgs = {
+      p_order_id,
+      p_phone: phone.trim(),
+      p_rating,
+      p_review: p_review.trim(),
+    };
+  }
+
+  // Do not trust caller-supplied X-Forwarded-For. Use only the platform-provided
+  // connecting-IP header; phone-based throttling remains active if it is absent.
+  const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
+  const ipHash = await sha256("zovik:" + ip);
+  const phoneHash = await sha256("zovik:" + phone.replace(/\D/g, ""));
+  const { data: allowed, error: limitError } = await admin.rpc("consume_zovik_rate_limit", {
+    p_ip_hash: ipHash,
+    p_phone_hash: phoneHash,
+    p_action: action,
+  });
+  if (limitError) {
+    console.error("Rate limit check failed:", limitError.message);
+    return json(503, { error: "সাময়িক সমস্যা হচ্ছে। পরে আবার চেষ্টা করুন।" }, origin);
+  }
+  if (allowed !== true) return json(429, { error: "অনেকবার চেষ্টা হয়েছে। ১০ মিনিট পরে আবার চেষ্টা করুন।" }, origin);
+
+  const { data, error } = await admin.rpc(rpcName, rpcArgs);
+  if (error) {
+    console.warn("ZOVIK request rejected:", action, error.code);
+    const safeMessage = /stock|unavailable|limit|invalid|duplicate|delivered|already|সঠিক|স্টক|যাচাই|ইতিমধ্যে/i.test(error.message)
+      ? error.message : "তথ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।";
+    return json(400, { error: safeMessage }, origin);
+  }
+  return json(200, { success: true, data }, origin);
+});
