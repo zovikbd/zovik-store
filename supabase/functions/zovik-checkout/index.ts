@@ -7,10 +7,8 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 }
 
 const ALLOWED_ORIGINS = new Set([
-  "https://zovik-store.zovikbd.workers.dev",
-  "https://cc0c3c42-zovik-store.zovikbd.workers.dev",
-  // Reserved staging hostname; activate only on the separate staging Worker.
-  "https://zovik-staging.zovikbd.workers.dev",
+  // Dedicated staging Worker only. Production origins are intentionally excluded.
+  "https://muddy-haze-5ca6zovik-staging.zovikbd.workers.dev",
 ]);
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
