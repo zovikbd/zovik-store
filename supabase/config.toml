@@ -1,0 +1,3 @@
+# Guest checkout and customer review requests are validated inside the function.
+[functions.zovik-checkout]
+verify_jwt = false
