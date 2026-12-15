@@ -1078,7 +1078,7 @@ async function loadOrders(){
   ["unpaid","pending","paid","failed","refunded"].forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent="পেমেন্ট: "+s;op.selected=(o.payment_status||"unpaid")===s;paySelect.appendChild(op);});
   const payButton=document.createElement("button");payButton.className="btn smallbtn";payButton.textContent="পেমেন্ট আপডেট";
   if(o._zovik_test){paySelect.disabled=true;payButton.disabled=true;payButton.textContent="TEST — কোনো পেমেন্ট নয়";}
-  payButton.onclick=async()=>{if(o._zovik_test)return;payButton.disabled=true;const {data,error}=await db.from("orders").update({payment_status:paySelect.value}).eq("id",o.id).select("id,payment_status").maybeSingle();if(error||!data){alert("পেমেন্টের অবস্থা আপডেট হয়নি: "+(error?.message||"অনুমতি নেই"));payButton.disabled=false;return;}alert("পেমেন্টের অবস্থা আপডেট হয়েছে: "+data.payment_status);await loadBusinessManagement();payButton.disabled=false;};
+  payButton.onclick=async()=>{if(o._zovik_test)return;payButton.disabled=true;const {data,error}=await db.rpc("admin_set_order_payment",{p_order_id:o.id,p_status:paySelect.value,p_method:o.payment_method||"cod",p_reference:null});if(error||!data){alert("পেমেন্টের অবস্থা আপডেট হয়নি: "+(error?.message||"অনুমতি নেই"));payButton.disabled=false;return;}alert("পেমেন্টের অবস্থা আপডেট হয়েছে: "+paySelect.value);await loadBusinessManagement();payButton.disabled=false;};
   item.append(paySelect,payButton);
 
   const statusFlow={pending:["new","confirmed","cancelled"],new:["confirmed","cancelled"],confirmed:["processing","cancelled"],processing:["shipped","cancelled"],shipped:["delivered"],delivered:[],cancelled:[]};
