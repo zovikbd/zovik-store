@@ -42,7 +42,7 @@ export default {
     html = html
       .replaceAll("https://zovik-store.zovikbd.workers.dev/", incoming.origin + "/")
       .replaceAll("https://zovik-store.zovikbd.workers.dev", incoming.origin);
-    if (!/<meta\\s+name=["']robots["']/.test(html)) {
+    if (!/<meta\s+name=["']robots["']/.test(html)) {
       html = html.replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>');
     }
     headers.set("Content-Type", "text/html; charset=utf-8");
