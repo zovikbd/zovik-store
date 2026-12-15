@@ -725,13 +725,26 @@ function getProductImage(product){
  const match=PRODUCT_IMAGE_URLS.find(item=>item.terms.some(term=>name.includes(term)));
  return match ? match.url : (product.image_url || "");
 }
+const SAFE_TEST_PRODUCTS=[
+ {id:"test-fine-knit-polo",name:"Fine Knit Polo",description:"Premium fine knit polo shirt",price:1990,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true},
+ {id:"test-tailored-trouser",name:"Tailored Trouser",description:"Premium tailored mens trouser",price:2890,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true},
+ {id:"test-heavyweight-tee",name:"Heavyweight Tee",description:"Premium heavyweight mens t-shirt",price:1490,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true},
+ {id:"test-linen-shirt",name:"Linen Shirt",description:"Premium mens linen shirt",price:2490,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true},
+ {id:"test-oversized-tee",name:"ZOVIK Oversized T-Shirt",description:"",price:650,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true}
+];
 async function loadProducts(){
  const box=document.getElementById("products");
  const msg=document.getElementById("shopMessage");
- const {data,error}=await db.from("products").select("id,name,description,price,image_url,sizes,stock,reserved_stock").eq("active",true).order("created_at",{ascending:false});
- if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
+ let data,error;
+ if(SAFE_TEST_MODE){
+  data=SAFE_TEST_PRODUCTS.map(p=>({...p,availableStock:p.stock}));
+ }else{
+  const result=await db.from("products").select("id,name,description,price,image_url,sizes,stock,reserved_stock").eq("active",true).order("created_at",{ascending:false});
+  data=result.data;error=result.error;
+  if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
+  (data||[]).forEach(p=>{p.availableStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));});
+ }
  box.innerHTML="";
- (data || []).forEach(p=>{p.availableStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));if(SAFE_TEST_MODE)p.availableStock=Math.max(5,p.availableStock);});
  const availableProducts=data || [];
  if(availableProducts.length===0){msg.textContent="এই মুহূর্তে কোনো পণ্য পাওয়া যাচ্ছে না।";return;}
  msg.textContent="";
@@ -941,6 +954,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
 async function loadPublicReviews(){
  const box=document.getElementById("reviewList");
  if(!box)return;
+ if(SAFE_TEST_MODE){box.textContent="SAFE TEST MODE: বাস্তব গ্রাহকের রিভিউ দেখানো হচ্ছে না।";return;}
  const {data,error}=await db.from("product_reviews").select("product_name,customer_name,rating,review_text,created_at").eq("approved",true).order("created_at",{ascending:false}).limit(30);
  if(error){console.error("ZOVIK reviews load error:",error);box.textContent="রিভিউ এখন লোড করা যাচ্ছে না।";return;}
  if(!data||!data.length){box.textContent="এখনো কোনো অনুমোদিত ক্রেতার রিভিউ নেই।";return;}
@@ -971,6 +985,13 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;}
 });
 async function checkAdmin(){
+ if(SAFE_TEST_MODE){
+  currentAdmin={id:"zovik-safe-test-session"};
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement()]);
+  return;
+ }
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){showLogin();return;}
  const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
@@ -1115,6 +1136,17 @@ document.getElementById("stockForm").addEventListener("submit",async e=>{
 async function loadAdminProducts(){
  const box=document.getElementById("adminProducts");
  if(!box||!currentAdmin)return;
+ if(SAFE_TEST_MODE){
+  box.innerHTML="";
+  SAFE_TEST_PRODUCTS.forEach(p=>{
+   const row=document.createElement("div");row.className="orderrow";
+   const title=document.createElement("b");title.textContent=p.name;
+   const details=document.createElement("p");details.className="muted";
+   details.textContent="TEST পণ্য | বিক্রয়মূল্য: ৳"+p.price+" | নমুনা স্টক: "+p.stock+" | বাস্তব ডেটাবেসে সংরক্ষিত নয়";
+   row.append(title,details);box.appendChild(row);
+  });
+  return;
+ }
  const {data,error}=await db.from("products").select("id,name,price,cost_price,stock,reserved_stock,active").order("created_at",{ascending:false}).limit(100);
  if(error){box.textContent="পণ্য লোড হয়নি: "+(error.message||"অনুমতির সমস্যা");return;}
  box.innerHTML="";
@@ -1190,7 +1222,7 @@ async function loadOrders(){
  });
 }
 document.getElementById("refreshOrders").onclick=()=>Promise.all([loadOrders(),loadAdminReviews(),loadBusinessManagement()]);
-document.getElementById("logout").onclick=async()=>{await db.auth.signOut();showLogin();};
+document.getElementById("logout").onclick=async()=>{if(!SAFE_TEST_MODE)await db.auth.signOut();showLogin();};
 loadProducts();loadPublicReviews();checkAdmin();
 </script>
 </body>
