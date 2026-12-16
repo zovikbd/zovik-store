@@ -97,8 +97,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 .card .muted{line-height:1.5;margin:4px 2px;min-height:2.8em}
 .card .price{margin:9px 2px 4px}
 @media(max-width:700px){
-  #shop{padding-top:25px}
-  #shop h2{margin-bottom:14px}
+  #shop{padding-top:25px}  #shop h2{margin-bottom:14px}
   .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .card{padding:7px 7px 10px}
   .product-media{aspect-ratio:1/1.12}
@@ -197,8 +196,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 @media(max-width:360px){
  .products{grid-template-columns:1fr;gap:10px}
  .card{padding:6px}
- .card h3{font-size:13px}
- .card .muted{font-size:10px}
+ .card h3{font-size:13px} .card .muted{font-size:10px}
  .card .price{font-size:17px}
  .card .orderButton{font-size:9px}
 }
@@ -297,8 +295,7 @@ footer p{margin:8px 0 0}
 .details-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .details-actions .btn{grid-column:1/-1}
 #detailsAddCart,#detailsSizeGuide{margin:0}
-.cart-dialog{max-width:650px}
-.cart-items{display:grid;gap:9px}
+.cart-dialog{max-width:650px}.cart-items{display:grid;gap:9px}
 .cart-line{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px 34px;align-items:center;gap:7px;padding:9px;border:1px solid #40331d;background:#15130f;border-radius:5px}
 .cart-line strong{display:block;color:#f2dca3;font-size:13px}
 .cart-line small{color:#b8b2a7;font-size:11px}
@@ -398,7 +395,6 @@ nav{flex-wrap:wrap;row-gap:8px}
  #shop .card .orderButton{min-height:40px;font-size:10px}
 }
 
-
 /* Force a two-column product catalogue on every mobile phone width */
 @media(max-width:700px){
  #shop .products{
@@ -455,6 +451,17 @@ nav{flex-wrap:wrap;row-gap:8px}
    footer nav[aria-label="Legal links"] p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:8px;row-gap:6px;margin:8px 0}
    footer nav[aria-label="Legal links"] a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px}
 
+
+
+/* Final viewport rule: readable single-column cards on narrow phones */
+@media(max-width:360px){
+  #shop .products{grid-template-columns:1fr !important;}
+  #shop .card{width:100%;}
+  #shop .product-media{aspect-ratio:1/1.02;}
+}
+@media(min-width:361px) and (max-width:700px){
+  #shop .products{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
 </style>
 </head>
 <body>
@@ -497,8 +504,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <a href="https://www.facebook.com/share/19TJM8mDhY/" target="_blank" rel="noopener">Facebook</a>
 </div>
 </div>
-</section>
-<section id="delivery">
+</section><section id="delivery">
 <h2>DELIVERY INFORMATION</h2>
 <div class="panel">
 <p><b style="color:var(--gold2)">Pathao Courier-এর আনুমানিক সময়</b></p>
@@ -597,8 +603,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <h3 style="color:var(--gold)">স্টক যোগ/সমন্বয়</h3>
 <form id="stockForm">
 <select id="stockProduct" required><option value="">পণ্য নির্বাচন করুন</option></select>
-<select id="stockMovementType"><option value="purchase">নতুন পণ্য কেনা (+)</option><option value="return">রিটার্ন পণ্য (+)</option><option value="adjustment">স্টক সমন্বয় (+/-)</option><option value="damage">নষ্ট/ক্ষতি (-)</option></select>
-<input id="stockQuantityChange" type="number" step="1" placeholder="পরিমাণ (সমন্বয়ে + বা -)" required>
+<select id="stockMovementType"><option value="purchase">নতুন পণ্য কেনা (+)</option><option value="return">রিটার্ন পণ্য (+)</option><option value="adjustment">স্টক সমন্বয় (+/-)</option><option value="damage">নষ্ট/ক্ষতি (-)</option></select><input id="stockQuantityChange" type="number" step="1" placeholder="পরিমাণ (সমন্বয়ে + বা -)" required>
 <input id="stockUnitCost" type="number" min="0" step="0.01" placeholder="প্রতি পিস ক্রয়মূল্য (ঐচ্ছিক)">
 <input id="stockNote" maxlength="300" placeholder="নোট (ঐচ্ছিক)">
 <button class="btn" type="submit">স্টক আপডেট</button>
@@ -697,8 +702,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="panel" style="margin:30px auto">
 <h2 id="orderModalTitle">PLACE YOUR ORDER</h2>
 <form id="orderForm">
-<input id="customerName" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required>
-<input id="customerPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+<input id="customerName" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required><input id="customerPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
 <textarea id="customerAddress" maxlength="500" autocomplete="street-address" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
 <label for="deliveryZone">ডেলিভারি এলাকা</label>
 <select id="deliveryZone" required>
@@ -797,8 +801,7 @@ function safeText(value){
 }
 function updateOrderPrice(){
  const zone=document.getElementById("deliveryZone").value;
- const qtyInput=document.getElementById("orderQty");
- let subtotal=0;
+ const qtyInput=document.getElementById("orderQty"); let subtotal=0;
  if(cartCheckoutMode){
   subtotal=shoppingCart.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
  }else{
@@ -897,8 +900,7 @@ function renderCart(){
  box.innerHTML="";
  if(!shoppingCart.length){summary.textContent="আপনার কার্ট খালি।";checkout.disabled=true;return;}
  shoppingCart.forEach((item,index)=>{
-  const sizes=Array.isArray(item.product.sizes)&&item.product.sizes.length?item.product.sizes.map(v=>String(v).trim()).filter(Boolean):["M","L","XL","XXL"];
-  const line=document.createElement("div");line.className="cart-line";
+  const sizes=Array.isArray(item.product.sizes)&&item.product.sizes.length?item.product.sizes.map(v=>String(v).trim()).filter(Boolean):["M","L","XL","XXL"];  const line=document.createElement("div");line.className="cart-line";
   const info=document.createElement("div");
   info.innerHTML="<strong>"+safeText(item.product.name)+"</strong><small>৳"+safeText(item.product.price)+" · স্টক "+safeText(item.product.availableStock)+"</small>";
   const size=document.createElement("select");size.setAttribute("aria-label","সাইজ");
@@ -997,8 +999,7 @@ sectionLinks.forEach(link=>link.addEventListener("click",()=>setCurrentNavLink(l
 window.addEventListener("hashchange",()=>setCurrentNavLink(decodeURIComponent(location.hash.slice(1))));
 if(location.hash)setCurrentNavLink(decodeURIComponent(location.hash.slice(1)));
 else setCurrentNavLink("home");
-document.getElementById("productSearch").addEventListener("input",applyCatalogFilters);
-document.getElementById("categoryFilter").addEventListener("change",applyCatalogFilters);
+document.getElementById("productSearch").addEventListener("input",applyCatalogFilters);document.getElementById("categoryFilter").addEventListener("change",applyCatalogFilters);
 function applyCatalogFilters(){
  const term=document.getElementById("productSearch").value.trim().toLowerCase();
  const category=document.getElementById("categoryFilter").value;
@@ -1097,8 +1098,7 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
     p_order_id:document.getElementById("reviewOrderId").value.trim(),
     p_phone:document.getElementById("reviewPhone").value.trim(),
     p_rating:Number(document.getElementById("reviewRating").value),
-    p_review:document.getElementById("reviewText").value.trim()}
-  });
+    p_review:document.getElementById("reviewText").value.trim()}  });
   if(error){msg.textContent="রিভিউ জমা হয়নি: "+(error.message||"তথ্য যাচাই করা যায়নি");return;}
   msg.textContent="ধন্যবাদ! আপনার রিভিউ জমা হয়েছে। যাচাই ও অনুমোদনের পর ওয়েবসাইটে দেখানো হবে।";
   form.reset();
@@ -1197,8 +1197,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 async function loadBusinessManagement(){
  const summary=document.getElementById("businessSummary");
  if(!summary||!currentAdmin)return;
- if(SAFE_TEST_MODE){
-  summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";
+ if(SAFE_TEST_MODE){  summary.textContent="SAFE TEST MODE: বাস্তব ব্যবসার হিসাব এখানে দেখানো হচ্ছে না।";
   const safeMessages=[
    ["stockMovementList","SAFE TEST MODE: বাস্তব স্টক পরিবর্তনের ইতিহাস দেখানো হচ্ছে না।"],
    ["shipmentList","SAFE TEST MODE: বাস্তব কুরিয়ার ও ট্র্যাকিং তথ্য দেখানো হচ্ছে না।"],
@@ -1297,8 +1296,7 @@ async function loadAdminProducts(){
  const box=document.getElementById("adminProducts");
  if(!box||!currentAdmin)return;
  if(SAFE_TEST_MODE){
-  box.innerHTML="";
-  SAFE_TEST_PRODUCTS.forEach(p=>{
+  box.innerHTML="";  SAFE_TEST_PRODUCTS.forEach(p=>{
    const row=document.createElement("div");row.className="orderrow";
    const title=document.createElement("b");title.textContent=p.name;
    const details=document.createElement("p");details.className="muted";
