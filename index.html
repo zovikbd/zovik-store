@@ -692,11 +692,12 @@ if(testModeToggle){
  modeUrl.hash="admin";
  testModeToggle.href=modeUrl.toString();
 }
-if (SAFE_TEST_MODE) {
+if (SAFE_TEST_MODE && !document.getElementById("zovik-staging-test-banner")) {
  const testNotice=document.createElement("div");
+ testNotice.id="zovik-staging-test-banner";
  testNotice.textContent="TEST MODE — এখানে Checkout পরীক্ষা করলে কোনো অর্ডার সংরক্ষণ বা স্টক পরিবর্তন হবে না।";
  testNotice.setAttribute("role","status");
- testNotice.style.cssText="position:sticky;top:0;z-index:20;padding:12px;text-align:center;background:#5b4315;color:#fff1c7;font-weight:bold;border-bottom:1px solid #d6b46a";
+ testNotice.style.cssText="position:sticky;top:0;z-index:9999;padding:12px;text-align:center;background:#5b4315;color:#fff1c7;font-weight:bold;border-bottom:1px solid #d6b46a";
  document.body.prepend(testNotice);
 }
 let chosenProduct = null;
