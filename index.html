@@ -77,7 +77,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 #contact .panel>p:first-child{font-family:Georgia,serif;font-size:18px;color:#eee4d0}
 #admin .panel{max-width:560px}
 @media(min-width:900px){.hero-banner{max-height:650px;object-fit:cover}}
-@media(max-width:700px){section{padding:46px 14px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{padding:8px 8px 11px}.card h3{font-size:15px;margin-top:12px}.card .price{font-size:18px}.card .muted{font-size:11px}.card .stock-label{font-size:10px}.card .orderButton{min-height:40px;padding:10px 5px;font-size:10px;letter-spacing:1px}.product-placeholder{min-height:170px}.product-placeholder span{font-size:54px}.hero-brand{width:64px;top:9px;left:9px}.hero-fallback{min-height:220px;padding:52px 14px 40px}.hero-fallback span{letter-spacing:3px}nav{gap:clamp(12px,4vw,22px);padding:14px 8px}nav a{font-size:10px;letter-spacing:1.2px}.hero-action{padding:17px 12px 20px}.panel{padding:16px}}
+@media(max-width:700px){section{padding:46px 14px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{padding:8px 8px 11px}.card h3{font-size:15px;margin-top:12px}.card .price{font-size:18px}.card .muted{font-size:11px}.card .stock-label{font-size:10px}.card .orderButton{min-height:40px;padding:10px 5px;font-size:10px;letter-spacing:1px}.product-placeholder{min-height:170px}.product-placeholder span{font-size:54px}.hero-brand{width:64px;top:9px;left:9px}.hero-fallback{min-height:220px;padding:52px 14px 40px}.hero-fallback span{letter-spacing:3px}nav{gap:clamp(12px,4vw,22px);padding:14px 8px}nav a,nav button{font-size:10px;letter-spacing:1.2px}.hero-action{padding:17px 12px 20px}.panel{padding:16px}}
 @media(max-width:360px){.products{grid-template-columns:1fr}.card h3{font-size:17px}.card .muted{font-size:13px}}
 
 
@@ -305,7 +305,7 @@ footer p{margin:8px 0 0}
 .size-guide-grid div{display:grid;gap:3px;padding:9px;border:1px solid #40331d;border-radius:4px}
 .size-guide-grid b{color:var(--gold2);font-size:13px}
 .size-guide-grid span{color:#c8c1b4;font-size:12px}
-#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px}
+#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer} #openCartLink:focus-visible,nav a:focus-visible,footer nav a:focus-visible{outline:2px solid var(--gold2);outline-offset:3px} nav a[aria-current="location"]{color:var(--gold2);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:700px){
  .cart-line{grid-template-columns:minmax(0,1fr) 72px 58px 30px;gap:5px;padding:7px}
  .cart-line strong{font-size:11px}
@@ -317,7 +317,7 @@ footer p{margin:8px 0 0}
 
 /* Keep the expanded navigation usable on narrow phones */
 nav{flex-wrap:wrap;row-gap:8px}
-@media(max-width:700px){nav{justify-content:center;column-gap:12px;padding:10px 7px}nav a{font-size:9px;letter-spacing:.8px}}
+@media(max-width:700px){nav{justify-content:center;column-gap:12px;padding:10px 7px}nav a,nav button{font-size:9px;letter-spacing:.8px}}
 
 
 /* Final mobile image consistency: show the complete garment without zoom-cropping */
@@ -432,8 +432,8 @@ nav{flex-wrap:wrap;row-gap:8px}
 </head>
 <body>
 
-<nav>
-<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><a href="#" id="openCartLink">Cart (<span id="cartCount">0</span>)</a>
+<nav aria-label="প্রধান নেভিগেশন">
+<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><button type="button" id="openCartLink" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="কার্ট খুলুন">Cart (<span id="cartCount">0</span>)</button>
 </nav>
 <div class="hero" id="home">
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
@@ -614,7 +614,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 </section>
 <footer>
  © 2026 ZOVIK. All Rights Reserved.
- <p><a href="#about" style="color:var(--gold2)">About</a> · <a href="#privacy" style="color:var(--gold2)">Privacy Policy</a> · <a href="#terms" style="color:var(--gold2)">Terms & Conditions</a> · <a href="#returns" style="color:var(--gold2)">Return & Exchange</a></p>
+ <nav aria-label="আইনি ও সহায়ক নেভিগেশন"><a href="#about" style="color:var(--gold2)">About</a><a href="#privacy" style="color:var(--gold2)">Privacy Policy</a><a href="#terms" style="color:var(--gold2)">Terms & Conditions</a><a href="#returns" style="color:var(--gold2)">Return & Exchange</a></nav>
 </footer>
 <dialog id="productDetails" class="image-viewer" aria-label="পণ্যের বিস্তারিত">
  <button type="button" id="closeProductDetails" class="viewer-close" aria-label="বন্ধ করুন">×</button>
@@ -830,6 +830,10 @@ function renderCart(){
  checkout.disabled=false;
 }
 document.getElementById("openCartLink").addEventListener("click",e=>{e.preventDefault();renderCart();document.getElementById("cartDialog").showModal();});
+// Keep the current section announced to assistive technology.
+const primaryNavLinks=[...document.querySelectorAll('nav[aria-label="প্রধান নেভিগেশন"] a[href^="#"]')];
+const setCurrentNav=(id)=>primaryNavLinks.forEach(link=>{if(link.getAttribute("href")==="#"+id)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");});
+if(primaryNavLinks.length){setCurrentNav(location.hash.slice(1)||"home");primaryNavLinks.forEach(link=>link.addEventListener("click",()=>setCurrentNav(link.hash.slice(1))));if("IntersectionObserver" in window){const navObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)setCurrentNav(visible.target.id);},{rootMargin:"-20% 0px -65% 0px",threshold:[0,.2,.5]});primaryNavLinks.forEach(link=>{const section=document.querySelector(link.getAttribute("href"));if(section)navObserver.observe(section);});}}
 document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartDialog").close());
 document.getElementById("closeSizeChart").addEventListener("click",()=>document.getElementById("sizeChartDialog").close());
 document.getElementById("cartCheckout").addEventListener("click",()=>{
