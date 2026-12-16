@@ -53,7 +53,7 @@ h2{text-align:center;color:var(--gold2);font-family:Georgia,serif;font-size:clam
 .muted{color:var(--muted);font-size:13px}
 .card .price{margin:12px 2px 4px}
 .price{color:var(--gold2);font-size:21px;font-weight:700;letter-spacing:.3px}
-.card .stock-label{font-size:11px;letter-spacing:.5px}
+.card .stock-label{font-size:11px;letter-spacing:.5px;color:#cbb98d;margin:5px 2px;min-height:1.5em}
 .card .orderButton{width:100%;margin-top:14px}
 .panel{background:linear-gradient(145deg,#191815,#101010);padding:22px;border:1px solid #40331d;border-radius:3px;margin:14px auto;max-width:700px}
 form{display:grid;gap:12px}
@@ -855,10 +855,11 @@ async function loadProducts(){
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
+  const stockLabel=SAFE_TEST_MODE?`<p class="muted stock-label">পরীক্ষার স্টক: ${safeText(p.availableStock)} পিস</p>`:`<p class="muted stock-label">${Number(p.availableStock)>0?"স্টক আছে: "+safeText(p.availableStock)+" পিস":"বর্তমানে স্টকে নেই"}</p>`;
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"UNAVAILABLE":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}${stockLabel}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"UNAVAILABLE":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
   card.querySelector(".detailsButton:not(.addCartButton)").addEventListener("click",()=>{
    document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
    document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
