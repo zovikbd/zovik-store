@@ -437,6 +437,16 @@ nav{flex-wrap:wrap;row-gap:8px}
  #admin .smallbtn{min-height:42px;padding:10px 12px}
  footer p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;row-gap:6px}
 }
+
+/* ZOVIK mobile touch targets and navigation wrapping */
+@media(max-width:700px){
+  nav{flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:10px 8px;overflow:visible}
+  nav a{display:inline-flex;align-items:center;min-height:38px;padding:6px 2px;font-size:10px;letter-spacing:.6px;white-space:nowrap}
+  .catalog-tools input,.catalog-tools select{min-height:44px}
+  #admin .smallbtn{min-height:42px;padding:10px 12px}
+  footer p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;row-gap:6px}
+}
+
 </style>
 </head>
 <body>
@@ -1246,7 +1256,7 @@ async function loadOrders(){
   ["pending","new","confirmed","processing","shipped","delivered","cancelled"].forEach(status=>{const option=document.createElement("option");option.value=status;option.textContent=status;if(status===o.status)option.selected=true;option.disabled=!allowedStatuses.includes(status);select.appendChild(option);});
   const update=document.createElement("button");update.className="btn smallbtn";update.textContent="Update Status";
   if(!o._zovik_test&&(o.status==="delivered"||o.status==="cancelled")){select.disabled=true;update.disabled=true;update.textContent="Final Status";}
-  update.onclick=async()=>{if(!allowedStatuses.includes(select.value)||select.value===o.status){alert("এই স্ট্যাটাস পরিবর্তনটি অনুমোদিত নয়।");return;}if(o.status==="shipped"&&select.value==="cancelled"){alert("পণ্য পাঠানোর পর এই প্যানেল থেকে বাতিল করা যাবে না।");return;}if(o._zovik_test){testOrderStatus=select.value;alert("TEST MODE: পরীক্ষার অর্ডারের স্ট্যাটাস UI-তে পরিবর্তিত হয়েছে। Supabase-এর কোনো আসল অর্ডার বা স্টক পরিবর্তন হয়নি।");await loadOrders();return;}update.disabled=true;try{const {data,error}=await db.from("orders").update({status:select.value}).eq("id",o.id).select("id,status").maybeSingle();if(error){console.error("ZOVIK order status update error:",error);alert("স্ট্যাটাস আপডেট হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"অনুমতি বা ডাটাবেস সমস্যা"));}else if(!data){alert("কোনো অর্ডার আপডেট হয়নি। Supabase RLS/UPDATE অনুমতি পরীক্ষা করুন।");}else{alert("স্ট্যাটাস আপডেট হয়েছে: "+data.status);await Promise.all([loadOrders(),loadProducts()]);}}catch(e){console.error("ZOVIK order status update exception:",e);alert("সংযোগ সমস্যা: "+(e.message||"আবার চেষ্টা করুন"));}finally{update.disabled=false;}};
+  update.onclick=async()=>{if(!allowedStatuses.includes(select.value)||select.value===o.status){alert("এই স্ট্যাটাস পরিবর্তনটি অনুমোদিত নয়।");return;}if(o.status==="shipped"&&select.value==="cancelled"){alert("পণ্য পাঠানোর পর এই প্যানেল থেকে বাতিল করা যাবে না।");return;}if(o._zovik_test){testOrderStatus=select.value;alert("TEST MODE: পরীক্ষার অর্ডারের স্ট্যাটাস UI-তে পরিবর্তিত হয়েছে। Supabase-এর কোনো আসল অর্ডার বা স্টক পরিবর্তন হয়নি।");await loadOrders();return;}update.disabled=true;try{const {data,error}=await db.from("orders").update({status:select.value}).eq("id",o.id).select("id,status").maybeSingle();if(error){console.error("ZOVIK order status update error:",error);alert("স্ট্যাটাস আপডেট হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"অনুমতি বা ডাটাবেস সমস্যা"));}else if(!data){alert("কোনো অর্ডার আপডেট হয়নি। Supabase RLS/UPDATE অনুমতি পরীক্ষা করুন।");}else{alert("স্ট্যাটাস আপডেট হয়েছে: "+data.status);await Promise.all([loadOrders(),loadProducts(),loadBusinessManagement()]);}}catch(e){console.error("ZOVIK order status update exception:",e);alert("সংযোগ সমস্যা: "+(e.message||"আবার চেষ্টা করুন"));}finally{update.disabled=false;}};
   item.append(select,update);box.appendChild(item);
  });
 }
