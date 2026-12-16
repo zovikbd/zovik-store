@@ -428,6 +428,15 @@ nav{flex-wrap:wrap;row-gap:8px}
  #shop .product-media img{transform:scale(1.14) !important}
 }
 
+
+/* Final mobile accessibility pass: wrap navigation and enlarge touch targets */
+@media(max-width:700px){
+ nav{flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:10px 8px;overflow:visible}
+ nav a{display:inline-flex;align-items:center;min-height:34px;padding:5px 2px;font-size:10px;letter-spacing:.6px;white-space:nowrap}
+ .catalog-tools input,.catalog-tools select{min-height:44px}
+ #admin .smallbtn{min-height:42px;padding:10px 12px}
+ footer p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;row-gap:6px}
+}
 </style>
 </head>
 <body>
