@@ -1,0 +1,28 @@
+name: Deploy ZOVIK Staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zovik-staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ZOVIK Staging only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: work/zovik-accessibility-20261216
+
+      - name: Deploy static site to the separate Staging account
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 2c388d01b7c371a885b4154b962d99d8
+          command: deploy
