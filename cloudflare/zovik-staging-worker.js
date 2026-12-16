@@ -30,8 +30,21 @@ export default {
     headers.set("X-Robots-Tag", "noindex, nofollow");
     headers.set("Cache-Control", "no-store");
 
-    if (request.method === "HEAD" || !upstream.headers.get("content-type")?.includes("text/html")) {
+    // GitHub raw serves .html files as text/plain. Set the browser-facing
+    // MIME type from the known file extension, not the upstream header.
+    const isHtml = path === "/index.html" || path.endsWith(".html");
+    if (!isHtml) {
       return new Response(request.method === "HEAD" ? null : upstream.body, {
+        status: upstream.status,
+        statusText: upstream.statusText,
+        headers,
+      });
+    }
+
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.delete("Content-Length");
+    if (request.method === "HEAD") {
+      return new Response(null, {
         status: upstream.status,
         statusText: upstream.statusText,
         headers,
@@ -45,8 +58,6 @@ export default {
     if (!/<meta\s+name=["']robots["']/.test(html)) {
       html = html.replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>');
     }
-    headers.set("Content-Type", "text/html; charset=utf-8");
-    headers.delete("Content-Length");
     return new Response(html, { status: upstream.status, headers });
   },
 };
