@@ -20,6 +20,9 @@
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:#0b0b0b;color:#f7f4ed;font-family:Inter,Arial,sans-serif;line-height:1.55}
 a{transition:color .2s,border-color .2s,background .2s}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#f2dca3;color:#090909;font-weight:700;border-radius:4px}
+.skip-link:focus{top:12px}
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,48px);padding:17px 18px;background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid #8e713a}
 nav a{color:#e8d4a2;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
 nav a:hover{color:#fff}
@@ -455,10 +458,11 @@ nav{flex-wrap:wrap;row-gap:8px}
 </style>
 </head>
 <body>
-
+<a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
 <nav aria-label="Main navigation">
 <a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><button type="button" id="openCartLink" aria-haspopup="dialog" aria-controls="cartDialog" aria-expanded="false">Cart (<span id="cartCount">0</span>)</button>
 </nav>
+<main id="main" tabindex="-1">
 <div class="hero" id="home">
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
 <img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="hero-fallback" aria-label="ZOVIK Premium Men's Fashion"><strong>ZOVIK</strong><span>PREMIUM MEN'S FASHION</span><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p></div>
@@ -546,10 +550,26 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="panel" id="loginPanel">
 <p class="muted">শুধু অনুমোদিত অ্যাডমিন লগইন করতে পারবেন।</p>
 <form id="loginForm">
-<input id="adminEmail" type="email" placeholder="Admin email" required>
-<input id="adminPassword" type="password" placeholder="Password" required>
+<label for="adminEmail">Admin email</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required>
+<label for="adminPassword">Password</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required>
 <button class="btn" type="submit">LOGIN</button>
-</form><p id="loginMessage" class="muted"></p>
+</form>
+<button class="btn" type="button" id="requestPasswordReset">FORGOT PASSWORD?</button>
+<p id="loginMessage" class="muted" aria-live="polite"></p>
+</div>
+<div class="panel hidden" id="passwordRecoveryPanel">
+<h3 style="color:var(--gold2)">নতুন Admin Password সেট করুন</h3>
+<p class="muted">Staging Admin অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন।</p>
+<form id="passwordRecoveryForm">
+<label for="newAdminPassword">নতুন পাসওয়ার্ড</label>
+<input id="newAdminPassword" type="password" autocomplete="new-password" minlength="10" placeholder="কমপক্ষে ১০ অক্ষর" required>
+<label for="confirmAdminPassword">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+<input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="10" placeholder="আবার পাসওয়ার্ড লিখুন" required>
+<button class="btn" type="submit">UPDATE PASSWORD</button>
+</form>
+<p id="passwordRecoveryMessage" class="muted" aria-live="polite"></p>
 </div>
 <div class="panel hidden" id="dashboard">
 <h3 style="color:var(--gold)">Admin Dashboard</h3>
@@ -639,6 +659,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 </div>
 </section>
+</main>
 <footer>
  © 2026 ZOVIK. All Rights Reserved.
  <nav aria-label="Legal links"><p><a href="#about" style="color:var(--gold2)">About</a> · <a href="#privacy" style="color:var(--gold2)">Privacy Policy</a> · <a href="#terms" style="color:var(--gold2)">Terms & Conditions</a> · <a href="#returns" style="color:var(--gold2)">Return & Exchange</a></p></nav>
@@ -672,9 +693,9 @@ nav{flex-wrap:wrap;row-gap:8px}
  <button type="button" id="cartCheckout" class="btn" disabled>PROCEED TO CHECKOUT</button>
 </dialog>
 <dialog id="imageViewer" class="image-viewer" aria-label="পণ্যের ছবি বড় করে দেখা"><button type="button" id="closeImageViewer" class="viewer-close" aria-label="বন্ধ করুন">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></dialog>
-<div id="orderModal" class="hidden">
+<div id="orderModal" class="hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="orderModalTitle" tabindex="-1">
 <div class="panel" style="margin:30px auto">
-<h2>PLACE YOUR ORDER</h2>
+<h2 id="orderModalTitle">PLACE YOUR ORDER</h2>
 <form id="orderForm">
 <input id="customerName" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required>
 <input id="customerPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
@@ -705,6 +726,14 @@ nav{flex-wrap:wrap;row-gap:8px}
 const SUPABASE_URL = "https://wrzkiszshrvitrmpruwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_puOA0op2tCQm6GA7uoWtFg_k_chNWtL";
 const db = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let passwordRecoveryMode = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery" || new URLSearchParams(window.location.search).get("type") === "recovery";
+function showPasswordRecovery(){
+ document.getElementById("loginPanel")?.classList.add("hidden");
+ document.getElementById("dashboard")?.classList.add("hidden");
+ document.getElementById("passwordRecoveryPanel")?.classList.remove("hidden");
+}
+if(db){db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){passwordRecoveryMode=true;showPasswordRecovery();}});}
+if(passwordRecoveryMode)showPasswordRecovery();
 const SAFE_TEST_MODE = new URLSearchParams(window.location.search).get("zovik_test") === "1";
 const testModeToggle=document.getElementById("testModeToggle");
 if(testModeToggle){
@@ -1085,6 +1114,41 @@ async function loadAdminReviews(){
  });
 }
 function showLogin(){document.getElementById("loginPanel").classList.remove("hidden");document.getElementById("dashboard").classList.add("hidden");currentAdmin=null;}
+document.getElementById("requestPasswordReset").addEventListener("click",async()=>{
+ const email=document.getElementById("adminEmail").value.trim();
+ const msg=document.getElementById("loginMessage");
+ if(!email){msg.textContent="প্রথমে Admin email লিখুন, তারপর Forgot Password চাপুন।";document.getElementById("adminEmail").focus();return;}
+ const button=document.getElementById("requestPasswordReset");
+ button.disabled=true;msg.textContent="Staging password recovery email পাঠানো হচ্ছে...";
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/#admin"});
+  if(error){msg.textContent="রিকভারি ইমেইল পাঠানো যায়নি: "+(error.message||"পরে চেষ্টা করুন");return;}
+  msg.textContent="রিকভারি লিংক পাঠানোর অনুরোধ সফল। ইমেইল ইনবক্স ও Spam/Junk ফোল্ডার দেখুন।";
+ }catch(error){console.error("ZOVIK password reset request error:",error);msg.textContent="রিকভারি অনুরোধে সংযোগ সমস্যা হয়েছে।";}
+ finally{button.disabled=false;}
+});
+document.getElementById("passwordRecoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById("passwordRecoveryMessage");
+ const password=document.getElementById("newAdminPassword").value;
+ const confirmation=document.getElementById("confirmAdminPassword").value;
+ if(password.length<10){message.textContent="পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।";return;}
+ if(password!==confirmation){message.textContent="দুটি পাসওয়ার্ড মিলছে না।";return;}
+ button.disabled=true;message.textContent="পাসওয়ার্ড আপডেট হচ্ছে...";
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error){message.textContent="পাসওয়ার্ড আপডেট হয়নি: "+(error.message||"আবার চেষ্টা করুন");return;}
+  passwordRecoveryMode=false;
+  window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#admin");
+  form.reset();document.getElementById("passwordRecoveryPanel").classList.add("hidden");
+  document.getElementById("loginMessage").textContent="পাসওয়ার্ড পরিবর্তিত হয়েছে। Admin যাচাই করা হচ্ছে...";
+  await checkAdmin();
+  document.getElementById("loginMessage").textContent=currentAdmin?"Staging Admin লগইন সফল।":"পাসওয়ার্ড পরিবর্তিত হয়েছে, তবে Admin অনুমতি যাচাই করা যায়নি।";
+ }catch(error){console.error("ZOVIK password recovery error:",error);message.textContent="পাসওয়ার্ড আপডেটের সময় সংযোগ সমস্যা হয়েছে।";}
+ finally{button.disabled=false;}
+});
+
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const msg=document.getElementById("loginMessage");msg.textContent="লগইন হচ্ছে...";
  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
