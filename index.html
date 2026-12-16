@@ -535,10 +535,24 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="panel" id="loginPanel">
 <p class="muted">শুধু অনুমোদিত অ্যাডমিন লগইন করতে পারবেন।</p>
 <form id="loginForm">
-<input id="adminEmail" type="email" placeholder="Admin email" required>
-<input id="adminPassword" type="password" placeholder="Password" required>
+<label for="adminEmail">Admin email</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required>
+<label for="adminPassword">Password</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required>
 <button class="btn" type="submit">LOGIN</button>
-</form><p id="loginMessage" class="muted"></p>
+</form><p id="loginMessage" class="muted" aria-live="polite"></p>
+</div>
+<div class="panel hidden" id="passwordRecoveryPanel">
+<h3 style="color:var(--gold2)">নতুন Admin Password সেট করুন</h3>
+<p class="muted">Staging Admin অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন।</p>
+<form id="passwordRecoveryForm">
+<label for="newAdminPassword">নতুন পাসওয়ার্ড</label>
+<input id="newAdminPassword" type="password" autocomplete="new-password" minlength="10" placeholder="কমপক্ষে ১০ অক্ষর" required>
+<label for="confirmAdminPassword">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+<input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="10" placeholder="আবার পাসওয়ার্ড লিখুন" required>
+<button class="btn" type="submit">UPDATE PASSWORD</button>
+</form>
+<p id="passwordRecoveryMessage" class="muted" aria-live="polite"></p>
 </div>
 <div class="panel hidden" id="dashboard">
 <h3 style="color:var(--gold)">Admin Dashboard</h3>
@@ -700,6 +714,22 @@ const IS_ZOVIK_LIVE_HOST = window.location.hostname === "zovik-store.zovikbd.wor
 const SUPABASE_URL = IS_ZOVIK_LIVE_HOST ? "https://bkcqzavuvhjeqnucyhex.supabase.co" : "https://wrzkiszshrvitrmpruwj.supabase.co";
 const SUPABASE_KEY = IS_ZOVIK_LIVE_HOST ? "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa" : "sb_publishable_puOA0op2tCQm6GA7uoWtFg_k_chNWtL";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let passwordRecoveryMode = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery"
+ || new URLSearchParams(window.location.search).get("type") === "recovery";
+function showPasswordRecovery(){
+ const login=document.getElementById("loginPanel");
+ const recovery=document.getElementById("passwordRecoveryPanel");
+ const dashboard=document.getElementById("dashboard");
+ if(login)login.classList.add("hidden");
+ if(dashboard)dashboard.classList.add("hidden");
+ if(recovery)recovery.classList.remove("hidden");
+}
+db.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  passwordRecoveryMode=true;
+  showPasswordRecovery();
+ }
+});
 const SAFE_TEST_MODE = new URLSearchParams(window.location.search).get("zovik_test") === "1";
 const testModeToggle=document.getElementById("testModeToggle");
 if(testModeToggle){
@@ -1055,6 +1085,7 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;}
 });
 async function checkAdmin(){
+ if(passwordRecoveryMode){showPasswordRecovery();return;}
  if(SAFE_TEST_MODE){
   currentAdmin={id:"zovik-safe-test-session"};
   document.getElementById("loginPanel").classList.add("hidden");
@@ -1111,6 +1142,31 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   console.error("ZOVIK admin login error:",error);
   msg.textContent="লগইন সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
  }finally{if(submit)submit.disabled=false;}
+});
+document.getElementById("passwordRecoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById("passwordRecoveryMessage");
+ const password=document.getElementById("newAdminPassword").value;
+ const confirmation=document.getElementById("confirmAdminPassword").value;
+ if(password.length<10){message.textContent="পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।";return;}
+ if(password!==confirmation){message.textContent="দুটি পাসওয়ার্ড মিলছে না।";return;}
+ button.disabled=true;message.textContent="পাসওয়ার্ড আপডেট হচ্ছে...";
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error){message.textContent="পাসওয়ার্ড আপডেট হয়নি: "+(error.message||"আবার চেষ্টা করুন");return;}
+  passwordRecoveryMode=false;
+  window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#admin");
+  form.reset();
+  document.getElementById("passwordRecoveryPanel").classList.add("hidden");
+  document.getElementById("loginMessage").textContent="পাসওয়ার্ড পরিবর্তিত হয়েছে। Admin যাচাই করা হচ্ছে...";
+  await checkAdmin();
+  if(currentAdmin)document.getElementById("loginMessage").textContent="Staging Admin লগইন সফল।";
+  else document.getElementById("loginMessage").textContent="পাসওয়ার্ড পরিবর্তিত হয়েছে, তবে এই অ্যাকাউন্টে Admin অনুমতি যাচাই করা যায়নি।";
+ }catch(error){
+  console.error("ZOVIK password recovery error:",error);
+  message.textContent="পাসওয়ার্ড আপডেটের সময় সংযোগ সমস্যা হয়েছে।";
+ }finally{button.disabled=false;}
 });
 
 async function loadBusinessManagement(){
