@@ -21,7 +21,7 @@ jobs:
           ref: work/zovik-accessibility-20261216
 
       - name: Deploy static site to the separate Staging account
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 2c388d01b7c371a885b4154b962d99d8
