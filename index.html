@@ -440,12 +440,17 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 /* ZOVIK mobile touch targets and navigation wrapping */
 @media(max-width:700px){
-  nav{flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:10px 8px;overflow:visible}
-  nav a,nav button{display:inline-flex;align-items:center;min-height:38px;padding:6px 2px;font-size:10px;letter-spacing:.6px;white-space:nowrap}
+  nav{flex-wrap:wrap;justify-content:center;gap:6px 10px;padding:10px 8px;overflow:visible}
+  nav a,nav button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 5px;font-size:10px;letter-spacing:.5px;white-space:nowrap}
   .catalog-tools input,.catalog-tools select{min-height:44px}
   #admin .smallbtn{min-height:42px;padding:10px 12px}
   footer p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;row-gap:6px}
 }
+   #reviewForm input,#reviewForm select,#reviewForm textarea{min-height:44px;font-size:16px}
+   #reviewForm .btn{width:100%;min-height:46px}
+   #admin .smallbtn{min-height:44px;padding:10px 12px}
+   footer nav[aria-label="Legal links"] p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:8px;row-gap:6px;margin:8px 0}
+   footer nav[aria-label="Legal links"] a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px}
 
 </style>
 </head>
@@ -523,10 +528,13 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div id="reviewList" class="orderbox"><p class="muted">রিভিউ লোড হচ্ছে...</p></div>
 <h3 style="color:var(--gold2)">আপনার অভিজ্ঞতা জানান</h3>
 <form id="reviewForm">
-<input id="reviewOrderId" type="text" placeholder="অর্ডার নম্বর (UUID)" required>
-<input id="reviewPhone" type="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
+<label for="reviewOrderId">অর্ডার নম্বর (UUID)</label>
+<input id="reviewOrderId" type="text" autocomplete="off" placeholder="অর্ডার নম্বর লিখুন" required>
+<label for="reviewPhone">অর্ডারে দেওয়া মোবাইল নম্বর</label>
+<input id="reviewPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
 <label for="reviewRating">রেটিং</label>
 <select id="reviewRating" required><option value="">রেটিং নির্বাচন করুন</option><option value="5">৫ — চমৎকার</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select>
+<label for="reviewText">আপনার অভিজ্ঞতা</label>
 <textarea id="reviewText" maxlength="1000" minlength="5" placeholder="আপনার বাস্তব অভিজ্ঞতা লিখুন" required></textarea>
 <button class="btn" type="submit">SUBMIT REVIEW</button>
 </form>
