@@ -761,6 +761,32 @@ let cartCheckoutMode = false;
 const shoppingCart=[];
 let currentAdmin = null;
 let orderSubmitting = false;
+let orderModalOpener = null;
+function openOrderModal(){
+ const modal=document.getElementById("orderModal");
+ orderModalOpener=document.activeElement;
+ modal.classList.remove("hidden");
+ modal.setAttribute("aria-hidden","false");
+ modal.querySelector("input:not([type='hidden']),select,textarea,button")?.focus();
+}
+function closeOrderModal(){
+ if(orderSubmitting)return;
+ const modal=document.getElementById("orderModal");
+ modal.classList.add("hidden");
+ modal.setAttribute("aria-hidden","true");
+ cartCheckoutMode=false;
+ if(orderModalOpener&&typeof orderModalOpener.focus==="function")orderModalOpener.focus();
+}
+document.getElementById("orderModal").addEventListener("keydown",event=>{
+ const modal=event.currentTarget;
+ if(event.key==="Escape"){event.preventDefault();closeOrderModal();return;}
+ if(event.key!=="Tab")return;
+ const focusable=[...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+ if(!focusable.length){event.preventDefault();modal.focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+});
 let testOrderStatus = "confirmed";
 const DELIVERY_FEES={dhaka:60,sub_dhaka:80,outside_dhaka:120};
 
@@ -923,7 +949,7 @@ document.getElementById("cartCheckout").addEventListener("click",()=>{
   "কার্টে "+productKinds+" ধরনের পণ্য | "+totalQuantity+" টি পণ্য — "+itemLines;
  document.getElementById("orderMessage").textContent="";
  document.getElementById("orderMessage").style.color="";
- document.getElementById("orderModal").classList.remove("hidden");
+ openOrderModal();
  updateOrderPrice();
 });
 function openOrder(product){
@@ -954,7 +980,7 @@ function openOrder(product){
  if(Number.isFinite(stock)&&stock>0){qtyInput.max=String(Math.min(10,stock));qtyInput.value="1";}
  else{qtyInput.removeAttribute("max");}
  updateOrderPrice();
- document.getElementById("orderModal").classList.remove("hidden");
+ openOrderModal();
 }
 // Keep the selected section link announced to assistive technology.
 const mainNav=document.querySelector('nav[aria-label="Main navigation"]');
@@ -991,7 +1017,7 @@ document.getElementById("closeImageViewer").addEventListener("click",()=>documen
 document.getElementById("imageViewer").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
 document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
 document.getElementById("deliveryZone").addEventListener("change",updateOrderPrice);
-document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting){document.getElementById("orderModal").classList.add("hidden");cartCheckoutMode=false;}};
+document.getElementById("closeOrder").onclick=closeOrderModal;
 
 document.getElementById("orderForm").addEventListener("submit",async e=>{
  e.preventDefault();if((!chosenProduct&&!cartCheckoutMode)||orderSubmitting)return;
