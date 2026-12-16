@@ -378,6 +378,14 @@ nav{flex-wrap:wrap;row-gap:8px}
  #shop .product-media{aspect-ratio:1/1.02}
  #shop .product-media img{max-width:250px;max-height:290px}
 }
+@media(max-width:360px){
+ #shop .products{grid-template-columns:1fr !important;gap:10px !important}
+ #shop .card{padding:9px !important}
+ #shop .card h3{font-size:16px}
+ #shop .card .muted:not(.stock-label){font-size:12px}
+ #shop .card .price{font-size:19px}
+ #shop .card button{font-size:11px;min-height:42px;padding:10px 8px}
+}
 
 /* Mobile catalogue and unavailable-state clarity */
 #shop .orderButton:disabled{
