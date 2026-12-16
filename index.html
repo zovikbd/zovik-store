@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
+<!-- Staging release: admin payment options match the supported database statuses. -->
 <meta name="description" content="ZOVIK Premium Men's Fashion — বাংলাদেশজুড়ে পুরুষদের পোশাক, পণ্যের বিস্তারিত, স্টক ও Cash on Delivery অর্ডার সুবিধা।">
 <link rel="canonical" href="https://zovik-store.zovikbd.workers.dev/">
 <meta property="og:type" content="website">
@@ -17,9 +18,12 @@
 <style>
 :root{--gold:#d8b66b;--gold2:#f2dca3;--ink:#090909;--panel:#151515;--muted:#a8a39a;--line:#332a1a}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{scroll-behavior:smooth;scroll-padding-top:76px;max-width:100%;overflow-x:clip}
 body{margin:0;background:#0b0b0b;color:#f7f4ed;font-family:Inter,Arial,sans-serif;line-height:1.55}
 a{transition:color .2s,border-color .2s,background .2s}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#f2dca3;color:#090909;font-weight:700;border-radius:4px}
+.skip-link:focus{top:12px}
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,48px);padding:17px 18px;background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid #8e713a}
 nav a{color:#e8d4a2;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
 nav a:hover{color:#fff}
@@ -64,6 +68,8 @@ textarea{min-height:80px}
 .notice{text-align:center;color:#bcb5a8;padding:15px}
 .hidden{display:none!important}
 footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6f562a;background:#080808;margin-top:24px;font-size:12px;letter-spacing:.5px}
+footer nav{position:static;z-index:auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 18px;padding:12px 0 0;background:transparent;backdrop-filter:none;border:0}
+footer nav a{font-size:11px;letter-spacing:.3px;text-transform:none}
 .product-placeholder{width:100%;height:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,#30240e,#101010 70%);border:1px solid #5c471e;color:#e8c66e}
 .product-placeholder span{font-size:76px;font-weight:bold;letter-spacing:5px}
 .product-placeholder small{letter-spacing:3px;font-size:10px}
@@ -77,7 +83,7 @@ footer{text-align:center;padding:30px 16px;color:#928b7d;border-top:1px solid #6
 #contact .panel>p:first-child{font-family:Georgia,serif;font-size:18px;color:#eee4d0}
 #admin .panel{max-width:560px}
 @media(min-width:900px){.hero-banner{max-height:650px;object-fit:cover}}
-@media(max-width:700px){section{padding:46px 14px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{padding:8px 8px 11px}.card h3{font-size:15px;margin-top:12px}.card .price{font-size:18px}.card .muted{font-size:11px}.card .stock-label{font-size:10px}.card .orderButton{min-height:40px;padding:10px 5px;font-size:10px;letter-spacing:1px}.product-placeholder{min-height:170px}.product-placeholder span{font-size:54px}.hero-brand{width:64px;top:9px;left:9px}.hero-fallback{min-height:220px;padding:52px 14px 40px}.hero-fallback span{letter-spacing:3px}nav{gap:clamp(12px,4vw,22px);padding:14px 8px}nav a{font-size:10px;letter-spacing:1.2px}.hero-action{padding:17px 12px 20px}.panel{padding:16px}}
+@media(max-width:700px){section{padding:46px 14px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{padding:8px 8px 11px}.card h3{font-size:15px;margin-top:12px}.card .price{font-size:18px}.card .muted{font-size:11px}.card .stock-label{font-size:10px}.card .orderButton{min-height:40px;padding:10px 5px;font-size:10px;letter-spacing:1px}.product-placeholder{min-height:170px}.product-placeholder span{font-size:54px}.hero-brand{width:64px;top:9px;left:9px}.hero-fallback{min-height:220px;padding:52px 14px 40px}.hero-fallback span{letter-spacing:3px}nav{gap:clamp(12px,4vw,22px);padding:14px 8px}nav a,nav button{font-size:10px;letter-spacing:1.2px}.hero-action{padding:17px 12px 20px}.panel{padding:16px}}
 @media(max-width:360px){.products{grid-template-columns:1fr}.card h3{font-size:17px}.card .muted{font-size:13px}}
 
 
@@ -305,7 +311,7 @@ footer p{margin:8px 0 0}
 .size-guide-grid div{display:grid;gap:3px;padding:9px;border:1px solid #40331d;border-radius:4px}
 .size-guide-grid b{color:var(--gold2);font-size:13px}
 .size-guide-grid span{color:#c8c1b4;font-size:12px}
-#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px}
+#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer} #openCartLink:focus-visible,nav a:focus-visible,footer nav a:focus-visible{outline:2px solid var(--gold2);outline-offset:3px} nav a[aria-current="location"]{color:var(--gold2);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:700px){
  .cart-line{grid-template-columns:minmax(0,1fr) 72px 58px 30px;gap:5px;padding:7px}
  .cart-line strong{font-size:11px}
@@ -317,7 +323,7 @@ footer p{margin:8px 0 0}
 
 /* Keep the expanded navigation usable on narrow phones */
 nav{flex-wrap:wrap;row-gap:8px}
-@media(max-width:700px){nav{justify-content:center;column-gap:12px;padding:10px 7px}nav a{font-size:9px;letter-spacing:.8px}}
+@media(max-width:700px){nav{justify-content:center;column-gap:12px;padding:10px 7px}nav a,nav button{font-size:9px;letter-spacing:.8px}}
 
 
 /* Final mobile image consistency: show the complete garment without zoom-cropping */
@@ -372,6 +378,14 @@ nav{flex-wrap:wrap;row-gap:8px}
 @media(max-width:360px){
  #shop .product-media{aspect-ratio:1/1.02}
  #shop .product-media img{max-width:250px;max-height:290px}
+}
+@media(max-width:360px){
+ #shop .products{grid-template-columns:1fr !important;gap:10px !important}
+ #shop .card{padding:9px !important}
+ #shop .card h3{font-size:16px}
+ #shop .card .muted:not(.stock-label){font-size:12px}
+ #shop .card .price{font-size:19px}
+ #shop .card button{font-size:11px;min-height:42px;padding:10px 8px}
 }
 
 /* Mobile catalogue and unavailable-state clarity */
@@ -431,16 +445,17 @@ nav{flex-wrap:wrap;row-gap:8px}
 </style>
 </head>
 <body>
-
-<nav>
-<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><a href="#" id="openCartLink">Cart (<span id="cartCount">0</span>)</a>
+<a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+<nav aria-label="প্রধান নেভিগেশন">
+<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><button type="button" id="openCartLink" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="কার্ট খুলুন">Cart (<span id="cartCount">0</span>)</button>
 </nav>
+<main id="main" tabindex="-1">
 <div class="hero" id="home">
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
 <img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="hero-fallback" aria-label="ZOVIK Premium Men's Fashion"><strong>ZOVIK</strong><span>PREMIUM MEN'S FASHION</span><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p></div>
 <div class="hero-action"><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
 </div>
-<section id="shop">
+<section id="shop" tabindex="-1">
 <h2>OUR COLLECTION</h2>
 <div class="catalog-tools" aria-label="পণ্য খুঁজুন">
  <input id="productSearch" type="search" placeholder="পণ্যের নাম দিয়ে খুঁজুন..." aria-label="পণ্য খুঁজুন">
@@ -448,7 +463,7 @@ nav{flex-wrap:wrap;row-gap:8px}
   <option value="all">সব ক্যাটাগরি</option><option value="tshirt">T-Shirt</option><option value="polo">Polo</option><option value="shirt">Shirt</option><option value="trouser">Trouser</option>
  </select>
 </div>
-<p class="notice" id="shopMessage">পণ্য লোড হচ্ছে...</p>
+<p class="notice" id="shopMessage" role="status" aria-live="polite">পণ্য লোড হচ্ছে...</p>
 <div class="products" id="products"></div>
 </section>
 <section id="about">
@@ -500,14 +515,17 @@ nav{flex-wrap:wrap;row-gap:8px}
 <section id="reviews">
 <h2>VERIFIED CUSTOMER REVIEWS</h2>
 <div class="panel">
-<p class="muted">শুধু Delivered অর্ডারের ক্রেতারা অর্ডার নম্বর ও অর্ডারের ফোন নম্বর দিয়ে রিভিউ জমা দিতে পারবেন। যাচাইয়ের পর অনুমোদিত রিভিউ এখানে দেখানো হবে।</p>
+<p class="muted" id="reviewHelp">শুধু Delivered অর্ডারের ক্রেতারা অর্ডার নম্বর ও অর্ডারের ফোন নম্বর দিয়ে রিভিউ জমা দিতে পারবেন। যাচাইয়ের পর অনুমোদিত রিভিউ এখানে দেখানো হবে।</p>
 <div id="reviewList" class="orderbox"><p class="muted">রিভিউ লোড হচ্ছে...</p></div>
 <h3 style="color:var(--gold2)">আপনার অভিজ্ঞতা জানান</h3>
 <form id="reviewForm">
-<input id="reviewOrderId" type="text" placeholder="অর্ডার নম্বর (UUID)" required>
-<input id="reviewPhone" type="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
+<label for="reviewOrderId">অর্ডার নম্বর (UUID)</label>
+<input id="reviewOrderId" type="text" autocomplete="off" aria-describedby="reviewHelp" placeholder="অর্ডার নম্বর (UUID)" required>
+<label for="reviewPhone">অর্ডারে দেওয়া মোবাইল নম্বর</label>
+<input id="reviewPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
 <label for="reviewRating">রেটিং</label>
 <select id="reviewRating" required><option value="">রেটিং নির্বাচন করুন</option><option value="5">৫ — চমৎকার</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select>
+<label for="reviewText">আপনার বাস্তব অভিজ্ঞতা</label>
 <textarea id="reviewText" maxlength="1000" minlength="5" placeholder="আপনার বাস্তব অভিজ্ঞতা লিখুন" required></textarea>
 <button class="btn" type="submit">SUBMIT REVIEW</button>
 </form>
@@ -519,10 +537,24 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="panel" id="loginPanel">
 <p class="muted">শুধু অনুমোদিত অ্যাডমিন লগইন করতে পারবেন।</p>
 <form id="loginForm">
-<input id="adminEmail" type="email" placeholder="Admin email" required>
-<input id="adminPassword" type="password" placeholder="Password" required>
+<label for="adminEmail">Admin email</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" required>
+<label for="adminPassword">Password</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required>
 <button class="btn" type="submit">LOGIN</button>
-</form><p id="loginMessage" class="muted"></p>
+</form><button class="btn" type="button" id="requestPasswordReset">FORGOT PASSWORD?</button><p id="loginMessage" class="muted" aria-live="polite"></p>
+</div>
+<div class="panel hidden" id="passwordRecoveryPanel">
+<h3 style="color:var(--gold2)">নতুন Admin Password সেট করুন</h3>
+<p class="muted">Staging Admin অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন।</p>
+<form id="passwordRecoveryForm">
+<label for="newAdminPassword">নতুন পাসওয়ার্ড</label>
+<input id="newAdminPassword" type="password" autocomplete="new-password" minlength="10" placeholder="কমপক্ষে ১০ অক্ষর" required>
+<label for="confirmAdminPassword">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+<input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="10" placeholder="আবার পাসওয়ার্ড লিখুন" required>
+<button class="btn" type="submit">UPDATE PASSWORD</button>
+</form>
+<p id="passwordRecoveryMessage" class="muted" aria-live="polite"></p>
 </div>
 <div class="panel hidden" id="dashboard">
 <h3 style="color:var(--gold)">Admin Dashboard</h3>
@@ -612,9 +644,10 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 </div>
 </section>
+</main>
 <footer>
  © 2026 ZOVIK. All Rights Reserved.
- <p><a href="#about" style="color:var(--gold2)">About</a> · <a href="#privacy" style="color:var(--gold2)">Privacy Policy</a> · <a href="#terms" style="color:var(--gold2)">Terms & Conditions</a> · <a href="#returns" style="color:var(--gold2)">Return & Exchange</a></p>
+ <nav aria-label="আইনি ও সহায়ক নেভিগেশন"><a href="#about" style="color:var(--gold2)">About</a><a href="#privacy" style="color:var(--gold2)">Privacy Policy</a><a href="#terms" style="color:var(--gold2)">Terms & Conditions</a><a href="#returns" style="color:var(--gold2)">Return & Exchange</a></nav>
 </footer>
 <dialog id="productDetails" class="image-viewer" aria-label="পণ্যের বিস্তারিত">
  <button type="button" id="closeProductDetails" class="viewer-close" aria-label="বন্ধ করুন">×</button>
@@ -645,12 +678,15 @@ nav{flex-wrap:wrap;row-gap:8px}
  <button type="button" id="cartCheckout" class="btn" disabled>PROCEED TO CHECKOUT</button>
 </dialog>
 <dialog id="imageViewer" class="image-viewer" aria-label="পণ্যের ছবি বড় করে দেখা"><button type="button" id="closeImageViewer" class="viewer-close" aria-label="বন্ধ করুন">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></dialog>
-<div id="orderModal" class="hidden">
+<div id="orderModal" class="hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="orderModalTitle" tabindex="-1">
 <div class="panel" style="margin:30px auto">
-<h2>PLACE YOUR ORDER</h2>
+<h2 id="orderModalTitle">PLACE YOUR ORDER</h2>
 <form id="orderForm">
+<label for="customerName">আপনার নাম</label>
 <input id="customerName" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required>
-<input id="customerPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+<label for="customerPhone">মোবাইল নম্বর</label>
+<input id="customerPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+<label for="customerAddress">সম্পূর্ণ ঠিকানা</label>
 <textarea id="customerAddress" maxlength="500" autocomplete="street-address" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
 <label for="deliveryZone">ডেলিভারি এলাকা</label>
 <select id="deliveryZone" required>
@@ -662,6 +698,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <strong>পেমেন্ট পদ্ধতি: Cash on Delivery (COD)</strong><br>
 পণ্য হাতে পাওয়ার পর ডেলিভারি প্রতিনিধিকে মূল্য পরিশোধ করবেন। অনলাইনে অগ্রিম পেমেন্টের ব্যবস্থা বর্তমানে চালু নেই।
 </div>
+<label for="orderSize">সাইজ নির্বাচন করুন</label>
 <select id="orderSize" required>
 <option value="">সাইজ নির্বাচন করুন</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
 </select>
@@ -675,9 +712,27 @@ nav{flex-wrap:wrap;row-gap:8px}
 </div>
 </div>
 <script>
-const SUPABASE_URL = "https://bkcqzavuvhjeqnucyhex.supabase.co";
-const SUPABASE_KEY = "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa";
+// Production is selected only on the exact live hostname; all previews use the isolated staging project.
+const IS_ZOVIK_LIVE_HOST = window.location.hostname === "zovik-store.zovikbd.workers.dev";
+const SUPABASE_URL = IS_ZOVIK_LIVE_HOST ? "https://bkcqzavuvhjeqnucyhex.supabase.co" : "https://wrzkiszshrvitrmpruwj.supabase.co";
+const SUPABASE_KEY = IS_ZOVIK_LIVE_HOST ? "sb_publishable_PG4v0g8PeC4bs30rDo60WQ_eQCNIZJa" : "sb_publishable_puOA0op2tCQm6GA7uoWtFg_k_chNWtL";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let passwordRecoveryMode = new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery"
+ || new URLSearchParams(window.location.search).get("type") === "recovery";
+function showPasswordRecovery(){
+ const login=document.getElementById("loginPanel");
+ const recovery=document.getElementById("passwordRecoveryPanel");
+ const dashboard=document.getElementById("dashboard");
+ if(login)login.classList.add("hidden");
+ if(dashboard)dashboard.classList.add("hidden");
+ if(recovery)recovery.classList.remove("hidden");
+}
+db.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  passwordRecoveryMode=true;
+  showPasswordRecovery();
+ }
+});
 const SAFE_TEST_MODE = new URLSearchParams(window.location.search).get("zovik_test") === "1";
 const testModeToggle=document.getElementById("testModeToggle");
 if(testModeToggle){
@@ -704,6 +759,7 @@ let cartCheckoutMode = false;
 const shoppingCart=[];
 let currentAdmin = null;
 let orderSubmitting = false;
+let orderDialogOpener = null;
 let testOrderStatus = "confirmed";
 const DELIVERY_FEES={dhaka:60,sub_dhaka:80,outside_dhaka:120};
 
@@ -783,13 +839,13 @@ async function loadProducts(){
    document.getElementById("detailsSizeGuide").onclick=()=>document.getElementById("sizeChartDialog").showModal();
    const detailOrder=document.getElementById("detailsOrder");
    detailOrder.disabled=Number(p.availableStock)<=0;
-   detailOrder.onclick=()=>{document.getElementById("productDetails").close();openOrder(p);};
+   detailOrder.onclick=()=>{document.getElementById("productDetails").close();openOrder(p,document.getElementById("shop"));};
    document.getElementById("productDetails").showModal();
   });
   const photo=card.querySelector(".product-media img[role=\"button\"]");
   if(photo){const showPhoto=()=>{if(!photo.naturalWidth)return;document.getElementById("viewerImage").src=photo.src;document.getElementById("viewerImage").alt=p.name;document.getElementById("viewerCaption").textContent=p.name;document.getElementById("imageViewer").showModal();};photo.addEventListener("click",showPhoto);photo.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showPhoto();}});}
   card.querySelector(".addCartButton").addEventListener("click",()=>addToCart(p));
-  card.querySelector(".orderButton").addEventListener("click",()=>openOrder(p));box.appendChild(card);
+  card.querySelector(".orderButton").addEventListener("click",e=>openOrder(p,e.currentTarget));box.appendChild(card);
  });
 }
 function addToCart(product){
@@ -830,6 +886,10 @@ function renderCart(){
  checkout.disabled=false;
 }
 document.getElementById("openCartLink").addEventListener("click",e=>{e.preventDefault();renderCart();document.getElementById("cartDialog").showModal();});
+// Keep the current section announced to assistive technology.
+const primaryNavLinks=[...document.querySelectorAll('nav[aria-label="প্রধান নেভিগেশন"] a[href^="#"]')];
+const setCurrentNav=(id)=>primaryNavLinks.forEach(link=>{if(link.getAttribute("href")==="#"+id)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");});
+if(primaryNavLinks.length){setCurrentNav(location.hash.slice(1)||"home");primaryNavLinks.forEach(link=>link.addEventListener("click",()=>setCurrentNav(link.hash.slice(1))));if("IntersectionObserver" in window){const navObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)setCurrentNav(visible.target.id);},{rootMargin:"-20% 0px -65% 0px",threshold:[0,.2,.5]});primaryNavLinks.forEach(link=>{const section=document.querySelector(link.getAttribute("href"));if(section)navObserver.observe(section);});}}
 document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartDialog").close());
 document.getElementById("closeSizeChart").addEventListener("click",()=>document.getElementById("sizeChartDialog").close());
 document.getElementById("cartCheckout").addEventListener("click",()=>{
@@ -860,10 +920,10 @@ document.getElementById("cartCheckout").addEventListener("click",()=>{
   "কার্টে "+productKinds+" ধরনের পণ্য | "+totalQuantity+" টি পণ্য — "+itemLines;
  document.getElementById("orderMessage").textContent="";
  document.getElementById("orderMessage").style.color="";
- document.getElementById("orderModal").classList.remove("hidden");
+ openOrderDialog(document.getElementById("openCartLink"));
  updateOrderPrice();
 });
-function openOrder(product){
+function openOrder(product,opener){
  if(orderSubmitting)return;
  cartCheckoutMode=false;
  document.getElementById("orderSize").style.display="";
@@ -891,7 +951,7 @@ function openOrder(product){
  if(Number.isFinite(stock)&&stock>0){qtyInput.max=String(Math.min(10,stock));qtyInput.value="1";}
  else{qtyInput.removeAttribute("max");}
  updateOrderPrice();
- document.getElementById("orderModal").classList.remove("hidden");
+ openOrderDialog(opener);
 }
 document.getElementById("productSearch").addEventListener("input",applyCatalogFilters);
 document.getElementById("categoryFilter").addEventListener("change",applyCatalogFilters);
@@ -913,7 +973,35 @@ document.getElementById("closeImageViewer").addEventListener("click",()=>documen
 document.getElementById("imageViewer").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
 document.getElementById("orderQty").addEventListener("input",updateOrderPrice);
 document.getElementById("deliveryZone").addEventListener("change",updateOrderPrice);
-document.getElementById("closeOrder").onclick=()=>{if(!orderSubmitting){document.getElementById("orderModal").classList.add("hidden");cartCheckoutMode=false;}};
+function openOrderDialog(opener){
+ const modal=document.getElementById("orderModal");
+ orderDialogOpener=opener||document.activeElement;
+ modal.classList.remove("hidden");
+ modal.setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+ document.getElementById("customerName").focus();
+}
+function closeOrderDialog(){
+ if(orderSubmitting)return;
+ const modal=document.getElementById("orderModal");
+ modal.classList.add("hidden");
+ modal.setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+ cartCheckoutMode=false;
+ if(orderDialogOpener&&orderDialogOpener.isConnected)orderDialogOpener.focus();
+ orderDialogOpener=null;
+}
+const orderModalElement=document.getElementById("orderModal");
+orderModalElement.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){e.preventDefault();closeOrderDialog();return;}
+ if(e.key!=="Tab")return;
+ const focusable=[...orderModalElement.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+ if(!focusable.length){e.preventDefault();orderModalElement.focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+document.getElementById("closeOrder").onclick=closeOrderDialog;
 
 document.getElementById("orderForm").addEventListener("submit",async e=>{
  e.preventDefault();if((!chosenProduct&&!cartCheckoutMode)||orderSubmitting)return;
@@ -1000,6 +1088,7 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;}
 });
 async function checkAdmin(){
+ if(passwordRecoveryMode){showPasswordRecovery();return;}
  if(SAFE_TEST_MODE){
   currentAdmin={id:"zovik-safe-test-session"};
   document.getElementById("loginPanel").classList.add("hidden");
@@ -1029,6 +1118,15 @@ async function loadAdminReviews(){
    approve.onclick=async()=>{approve.disabled=true;const {data:updated,error:updateError}=await db.from("product_reviews").update({approved:true}).eq("id",r.id).select("id").maybeSingle();if(updateError||!updated){alert("রিভিউ প্রকাশ করা যায়নি: "+(updateError?.message||"অনুমতি নেই"));approve.disabled=false;return;}await Promise.all([loadAdminReviews(),loadPublicReviews()]);};
    item.appendChild(approve);
   }
+  const reject=document.createElement("button");reject.className="btn smallbtn";reject.textContent="Reject & Delete";
+  reject.onclick=async()=>{
+   if(!confirm("এই রিভিউটি Reject করে মুছে ফেলবেন?"))return;
+   reject.disabled=true;
+   const {data:deleted,error:deleteError}=await db.from("product_reviews").delete().eq("id",r.id).select("id").maybeSingle();
+   if(deleteError||!deleted){alert("রিভিউ Reject করা যায়নি: "+(deleteError?.message||"অনুমতি নেই"));reject.disabled=false;return;}
+   await Promise.all([loadAdminReviews(),loadPublicReviews()]);
+  };
+  item.appendChild(reject);
   box.appendChild(item);
  });
 }
@@ -1047,6 +1145,43 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   console.error("ZOVIK admin login error:",error);
   msg.textContent="লগইন সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
  }finally{if(submit)submit.disabled=false;}
+});
+document.getElementById("requestPasswordReset").addEventListener("click",async()=>{
+ const email=document.getElementById("adminEmail").value.trim();
+ const msg=document.getElementById("loginMessage");
+ if(!email){msg.textContent="প্রথমে Admin email লিখুন, তারপর Forgot Password চাপুন।";document.getElementById("adminEmail").focus();return;}
+ const button=document.getElementById("requestPasswordReset");button.disabled=true;msg.textContent="Staging password recovery email পাঠানো হচ্ছে...";
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/#admin"});
+  if(error){msg.textContent="রিকভারি ইমেইল পাঠানো যায়নি: "+(error.message||"অনুগ্রহ করে পরে চেষ্টা করুন");return;}
+  msg.textContent="রিকভারি লিংক পাঠানোর অনুরোধ সফল। ইমেইল ইনবক্স ও Spam/Junk ফোল্ডার দেখুন।";
+ }catch(error){console.error("ZOVIK password reset request error:",error);msg.textContent="রিকভারি অনুরোধে সংযোগ সমস্যা হয়েছে।";}
+ finally{button.disabled=false;}
+});
+document.getElementById("passwordRecoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ const message=document.getElementById("passwordRecoveryMessage");
+ const password=document.getElementById("newAdminPassword").value;
+ const confirmation=document.getElementById("confirmAdminPassword").value;
+ if(password.length<10){message.textContent="পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।";return;}
+ if(password!==confirmation){message.textContent="দুটি পাসওয়ার্ড মিলছে না।";return;}
+ button.disabled=true;message.textContent="পাসওয়ার্ড আপডেট হচ্ছে...";
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error){message.textContent="পাসওয়ার্ড আপডেট হয়নি: "+(error.message||"আবার চেষ্টা করুন");return;}
+  passwordRecoveryMode=false;
+  window.history.replaceState({},document.title,window.location.pathname+window.location.search+"#admin");
+  form.reset();
+  document.getElementById("passwordRecoveryPanel").classList.add("hidden");
+  document.getElementById("loginMessage").textContent="পাসওয়ার্ড পরিবর্তিত হয়েছে। Admin যাচাই করা হচ্ছে...";
+  await checkAdmin();
+  if(currentAdmin)document.getElementById("loginMessage").textContent="Staging Admin লগইন সফল।";
+  else document.getElementById("loginMessage").textContent="পাসওয়ার্ড পরিবর্তিত হয়েছে, তবে এই অ্যাকাউন্টে Admin অনুমতি যাচাই করা যায়নি।";
+ }catch(error){
+  console.error("ZOVIK password recovery error:",error);
+  message.textContent="পাসওয়ার্ড আপডেটের সময় সংযোগ সমস্যা হয়েছে।";
+ }finally{button.disabled=false;}
 });
 
 async function loadBusinessManagement(){
@@ -1220,7 +1355,7 @@ async function loadOrders(){
   const itemLines=Array.isArray(o.order_items)&&o.order_items.length?o.order_items.map(line=>safeText(line.product_name)+" · "+safeText(line.size||"সাইজ নেই")+" · "+safeText(line.quantity)+" × ৳"+safeText(line.price)).join("<br>"):safeText(o.product_name)+" · "+safeText(o.size)+" · "+safeText(o.quantity)+" × ৳"+safeText(o.unit_price);
   item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য:<br>${itemLines}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>সাবটোটাল: ৳${safeText(o.subtotal??(Number(o.total)-Number(o.delivery_charge)))} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
   const paySelect=document.createElement("select");
-  ["unpaid","pending","paid","failed","refunded"].forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent="পেমেন্ট: "+s;op.selected=(o.payment_status||"unpaid")===s;paySelect.appendChild(op);});
+  ["unpaid","paid","failed","refunded"].forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent="পেমেন্ট: "+s;op.selected=(o.payment_status||"unpaid")===s;paySelect.appendChild(op);});
   const payButton=document.createElement("button");payButton.className="btn smallbtn";payButton.textContent="পেমেন্ট আপডেট";
   if(o._zovik_test){paySelect.disabled=true;payButton.disabled=true;payButton.textContent="TEST — কোনো পেমেন্ট নয়";}
   payButton.onclick=async()=>{if(o._zovik_test)return;payButton.disabled=true;const {data,error}=await db.rpc("admin_set_order_payment",{p_order_id:o.id,p_status:paySelect.value,p_method:o.payment_method||"cod",p_reference:null});if(error||!data){alert("পেমেন্টের অবস্থা আপডেট হয়নি: "+(error?.message||"অনুমতি নেই"));payButton.disabled=false;return;}alert("পেমেন্টের অবস্থা আপডেট হয়েছে: "+paySelect.value);await loadBusinessManagement();payButton.disabled=false;};
