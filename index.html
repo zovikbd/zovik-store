@@ -677,7 +677,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <script>
 const SUPABASE_URL = "https://wrzkiszshrvitrmpruwj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_puOA0op2tCQm6GA7uoWtFg_k_chNWtL";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const SAFE_TEST_MODE = new URLSearchParams(window.location.search).get("zovik_test") === "1";
 const testModeToggle=document.getElementById("testModeToggle");
 if(testModeToggle){
@@ -754,6 +754,7 @@ async function loadProducts(){
  if(SAFE_TEST_MODE){
   data=SAFE_TEST_PRODUCTS.map(p=>({...p,availableStock:p.stock}));
  }else{
+  if(!db){msg.textContent="পণ্য লোড হয়নি: Supabase সংযোগ লাইব্রেরি লোড হয়নি।";return;}
   const result=await db.from("products").select("id,name,description,price,image_url,sizes,stock,reserved_stock").eq("active",true).order("created_at",{ascending:false});
   data=result.data;error=result.error;
   if(error){console.error("ZOVIK products load error:",error);msg.textContent="পণ্য লোড হয়নি: "+(error.code?error.code+" — ":"")+(error.message||"সংযোগ বা অনুমতির সমস্যা");return;}
@@ -970,6 +971,7 @@ async function loadPublicReviews(){
  const box=document.getElementById("reviewList");
  if(!box)return;
  if(SAFE_TEST_MODE){box.textContent="SAFE TEST MODE: বাস্তব গ্রাহকের রিভিউ দেখানো হচ্ছে না।";return;}
+ if(!db){box.textContent="রিভিউ এখন লোড করা যাচ্ছে না: সংযোগ প্রস্তুত নয়।";return;}
  const {data,error}=await db.from("product_reviews").select("product_name,customer_name,rating,review_text,created_at").eq("approved",true).order("created_at",{ascending:false}).limit(30);
  if(error){console.error("ZOVIK reviews load error:",error);box.textContent="রিভিউ এখন লোড করা যাচ্ছে না।";return;}
  if(!data||!data.length){box.textContent="এখনো কোনো অনুমোদিত ক্রেতার রিভিউ নেই।";return;}
@@ -1008,6 +1010,7 @@ async function checkAdmin(){
   await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement()]);
   return;
  }
+ if(!db){showLogin();document.getElementById("loginMessage").textContent="Admin সংযোগ প্রস্তুত নয়। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";return;}
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){showLogin();return;}
  const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
