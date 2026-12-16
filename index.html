@@ -17,9 +17,12 @@
 <style>
 :root{--gold:#d8b66b;--gold2:#f2dca3;--ink:#090909;--panel:#151515;--muted:#a8a39a;--line:#332a1a}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{scroll-behavior:smooth;scroll-padding-top:76px;max-width:100%;overflow-x:clip}
 body{margin:0;background:#0b0b0b;color:#f7f4ed;font-family:Inter,Arial,sans-serif;line-height:1.55}
 a{transition:color .2s,border-color .2s,background .2s}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#f2dca3;color:#090909;font-weight:700;border-radius:4px}
+.skip-link:focus{top:12px}
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,48px);padding:17px 18px;background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid #8e713a}
 nav a{color:#e8d4a2;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
 nav a:hover{color:#fff}
@@ -431,7 +434,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 </style>
 </head>
 <body>
-
+<a class="skip-link" href="#shop">মূল কনটেন্টে যান</a>
 <nav aria-label="প্রধান নেভিগেশন">
 <a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><button type="button" id="openCartLink" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="কার্ট খুলুন">Cart (<span id="cartCount">0</span>)</button>
 </nav>
@@ -448,7 +451,7 @@ nav{flex-wrap:wrap;row-gap:8px}
   <option value="all">সব ক্যাটাগরি</option><option value="tshirt">T-Shirt</option><option value="polo">Polo</option><option value="shirt">Shirt</option><option value="trouser">Trouser</option>
  </select>
 </div>
-<p class="notice" id="shopMessage">পণ্য লোড হচ্ছে...</p>
+<p class="notice" id="shopMessage" role="status" aria-live="polite">পণ্য লোড হচ্ছে...</p>
 <div class="products" id="products"></div>
 </section>
 <section id="about">
@@ -500,14 +503,17 @@ nav{flex-wrap:wrap;row-gap:8px}
 <section id="reviews">
 <h2>VERIFIED CUSTOMER REVIEWS</h2>
 <div class="panel">
-<p class="muted">শুধু Delivered অর্ডারের ক্রেতারা অর্ডার নম্বর ও অর্ডারের ফোন নম্বর দিয়ে রিভিউ জমা দিতে পারবেন। যাচাইয়ের পর অনুমোদিত রিভিউ এখানে দেখানো হবে।</p>
+<p class="muted" id="reviewHelp">শুধু Delivered অর্ডারের ক্রেতারা অর্ডার নম্বর ও অর্ডারের ফোন নম্বর দিয়ে রিভিউ জমা দিতে পারবেন। যাচাইয়ের পর অনুমোদিত রিভিউ এখানে দেখানো হবে।</p>
 <div id="reviewList" class="orderbox"><p class="muted">রিভিউ লোড হচ্ছে...</p></div>
 <h3 style="color:var(--gold2)">আপনার অভিজ্ঞতা জানান</h3>
 <form id="reviewForm">
-<input id="reviewOrderId" type="text" placeholder="অর্ডার নম্বর (UUID)" required>
-<input id="reviewPhone" type="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
+<label for="reviewOrderId">অর্ডার নম্বর (UUID)</label>
+<input id="reviewOrderId" type="text" autocomplete="off" aria-describedby="reviewHelp" placeholder="অর্ডার নম্বর (UUID)" required>
+<label for="reviewPhone">অর্ডারে দেওয়া মোবাইল নম্বর</label>
+<input id="reviewPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
 <label for="reviewRating">রেটিং</label>
 <select id="reviewRating" required><option value="">রেটিং নির্বাচন করুন</option><option value="5">৫ — চমৎকার</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select>
+<label for="reviewText">আপনার বাস্তব অভিজ্ঞতা</label>
 <textarea id="reviewText" maxlength="1000" minlength="5" placeholder="আপনার বাস্তব অভিজ্ঞতা লিখুন" required></textarea>
 <button class="btn" type="submit">SUBMIT REVIEW</button>
 </form>
@@ -645,12 +651,15 @@ nav{flex-wrap:wrap;row-gap:8px}
  <button type="button" id="cartCheckout" class="btn" disabled>PROCEED TO CHECKOUT</button>
 </dialog>
 <dialog id="imageViewer" class="image-viewer" aria-label="পণ্যের ছবি বড় করে দেখা"><button type="button" id="closeImageViewer" class="viewer-close" aria-label="বন্ধ করুন">×</button><img id="viewerImage" alt=""><p id="viewerCaption"></p></dialog>
-<div id="orderModal" class="hidden">
+<div id="orderModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
 <div class="panel" style="margin:30px auto">
-<h2>PLACE YOUR ORDER</h2>
+<h2 id="orderModalTitle">PLACE YOUR ORDER</h2>
 <form id="orderForm">
+<label for="customerName">আপনার নাম</label>
 <input id="customerName" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required>
-<input id="customerPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+<label for="customerPhone">মোবাইল নম্বর</label>
+<input id="customerPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+<label for="customerAddress">সম্পূর্ণ ঠিকানা</label>
 <textarea id="customerAddress" maxlength="500" autocomplete="street-address" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
 <label for="deliveryZone">ডেলিভারি এলাকা</label>
 <select id="deliveryZone" required>
@@ -662,6 +671,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <strong>পেমেন্ট পদ্ধতি: Cash on Delivery (COD)</strong><br>
 পণ্য হাতে পাওয়ার পর ডেলিভারি প্রতিনিধিকে মূল্য পরিশোধ করবেন। অনলাইনে অগ্রিম পেমেন্টের ব্যবস্থা বর্তমানে চালু নেই।
 </div>
+<label for="orderSize">সাইজ নির্বাচন করুন</label>
 <select id="orderSize" required>
 <option value="">সাইজ নির্বাচন করুন</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
 </select>
