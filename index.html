@@ -856,7 +856,7 @@ async function loadProducts(){
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
   const isStagingSite=/zovik-staging|zovik-staging\.workers\.dev|muddy-haze-.*zovik-staging/i.test(window.location.hostname);
-  const stockLabel=(SAFE_TEST_MODE||isStagingSite)?`<p class="muted stock-label">স্টেজিং নমুনা স্টক: ${safeText(p.availableStock)} পিস</p>`:`<p class="muted stock-label">${Number(p.availableStock)>0?"স্টক আছে: "+safeText(p.availableStock)+" পিস":"বর্তমানে স্টকে নেই"}</p>`;
+  const stockLabel=`<p class="muted stock-label">স্টেজিং নমুনা স্টক: ${safeText(p.availableStock)} পিস</p>`;
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
