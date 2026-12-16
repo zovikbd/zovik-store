@@ -852,6 +852,8 @@ function renderCart(){
 }
 const openCartButton=document.getElementById("openCartLink");
 const cartDialog=document.getElementById("cartDialog");
+openCartButton.setAttribute("aria-controls","cartDialog");
+openCartButton.setAttribute("aria-expanded","false");
 openCartButton.addEventListener("click",()=>{renderCart();cartDialog.showModal();openCartButton.setAttribute("aria-expanded","true");});
 cartDialog.addEventListener("close",()=>{openCartButton.setAttribute("aria-expanded","false");openCartButton.focus();});
 document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartDialog").close());
@@ -917,27 +919,21 @@ function openOrder(product){
  updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
 }
-// Keep the current section announced to assistive technology.
+// Keep the selected section link announced to assistive technology.
 const mainNav=document.querySelector('nav[aria-label="Main navigation"]');
 const sectionLinks=[...mainNav.querySelectorAll('a[href^="#"]')];
-const navSections=sectionLinks.map(link=>document.getElementById(link.getAttribute("href").slice(1))).filter(Boolean);
+const navSectionIds=sectionLinks.map(link=>link.getAttribute("href").slice(1));
 function setCurrentNavLink(id){
+ if(!navSectionIds.includes(id))return;
  sectionLinks.forEach(link=>{
   if(link.getAttribute("href")==="#"+id)link.setAttribute("aria-current","page");
   else link.removeAttribute("aria-current");
  });
 }
-if("IntersectionObserver" in window){
- const navObserver=new IntersectionObserver(entries=>{
-  const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
-  if(visible.length)setCurrentNavLink(visible[0].target.id);
- },{rootMargin:"-18% 0px -65% 0px",threshold:[0,0.1,0.25,0.5]});
- navSections.forEach(section=>navObserver.observe(section));
-}
 sectionLinks.forEach(link=>link.addEventListener("click",()=>setCurrentNavLink(link.getAttribute("href").slice(1))));
-window.addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));if(navSections.some(section=>section.id===id))setCurrentNavLink(id);});
-if(location.hash&&navSections.some(section=>section.id===decodeURIComponent(location.hash.slice(1))))setCurrentNavLink(decodeURIComponent(location.hash.slice(1)));
-else if(window.scrollY<80)setCurrentNavLink("home");
+window.addEventListener("hashchange",()=>setCurrentNavLink(decodeURIComponent(location.hash.slice(1))));
+if(location.hash)setCurrentNavLink(decodeURIComponent(location.hash.slice(1)));
+else setCurrentNavLink("home");
 document.getElementById("productSearch").addEventListener("input",applyCatalogFilters);
 document.getElementById("categoryFilter").addEventListener("change",applyCatalogFilters);
 function applyCatalogFilters(){
