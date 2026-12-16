@@ -540,7 +540,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <label for="adminPassword">Password</label>
 <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" required>
 <button class="btn" type="submit">LOGIN</button>
-</form><p id="loginMessage" class="muted" aria-live="polite"></p>
+</form><button class="btn" type="button" id="requestPasswordReset">FORGOT PASSWORD?</button><p id="loginMessage" class="muted" aria-live="polite"></p>
 </div>
 <div class="panel hidden" id="passwordRecoveryPanel">
 <h3 style="color:var(--gold2)">নতুন Admin Password সেট করুন</h3>
@@ -1142,6 +1142,18 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
   console.error("ZOVIK admin login error:",error);
   msg.textContent="লগইন সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
  }finally{if(submit)submit.disabled=false;}
+});
+document.getElementById("requestPasswordReset").addEventListener("click",async()=>{
+ const email=document.getElementById("adminEmail").value.trim();
+ const msg=document.getElementById("loginMessage");
+ if(!email){msg.textContent="প্রথমে Admin email লিখুন, তারপর Forgot Password চাপুন।";document.getElementById("adminEmail").focus();return;}
+ const button=document.getElementById("requestPasswordReset");button.disabled=true;msg.textContent="Staging password recovery email পাঠানো হচ্ছে...";
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/#admin"});
+  if(error){msg.textContent="রিকভারি ইমেইল পাঠানো যায়নি: "+(error.message||"অনুগ্রহ করে পরে চেষ্টা করুন");return;}
+  msg.textContent="রিকভারি লিংক পাঠানোর অনুরোধ সফল। ইমেইল ইনবক্স ও Spam/Junk ফোল্ডার দেখুন।";
+ }catch(error){console.error("ZOVIK password reset request error:",error);msg.textContent="রিকভারি অনুরোধে সংযোগ সমস্যা হয়েছে।";}
+ finally{button.disabled=false;}
 });
 document.getElementById("passwordRecoveryForm").addEventListener("submit",async e=>{
  e.preventDefault();
