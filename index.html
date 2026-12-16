@@ -305,7 +305,7 @@ footer p{margin:8px 0 0}
 .size-guide-grid div{display:grid;gap:3px;padding:9px;border:1px solid #40331d;border-radius:4px}
 .size-guide-grid b{color:var(--gold2);font-size:13px}
 .size-guide-grid span{color:#c8c1b4;font-size:12px}
-#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px}
+#openCartLink{border:1px solid #806632;border-radius:3px;padding:7px 9px;background:transparent;color:inherit;font:inherit;cursor:pointer;display:inline-flex;align-items:center}
 @media(max-width:700px){
  .cart-line{grid-template-columns:minmax(0,1fr) 72px 58px 30px;gap:5px;padding:7px}
  .cart-line strong{font-size:11px}
@@ -441,7 +441,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 /* ZOVIK mobile touch targets and navigation wrapping */
 @media(max-width:700px){
   nav{flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:10px 8px;overflow:visible}
-  nav a{display:inline-flex;align-items:center;min-height:38px;padding:6px 2px;font-size:10px;letter-spacing:.6px;white-space:nowrap}
+  nav a,nav button{display:inline-flex;align-items:center;min-height:38px;padding:6px 2px;font-size:10px;letter-spacing:.6px;white-space:nowrap}
   .catalog-tools input,.catalog-tools select{min-height:44px}
   #admin .smallbtn{min-height:42px;padding:10px 12px}
   footer p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px;row-gap:6px}
@@ -451,8 +451,8 @@ nav{flex-wrap:wrap;row-gap:8px}
 </head>
 <body>
 
-<nav>
-<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><a href="#" id="openCartLink">Cart (<span id="cartCount">0</span>)</a>
+<nav aria-label="Main navigation">
+<a href="#home">Home</a><a href="#shop">Collection</a><a href="#contact">Contact</a><a href="#delivery">Delivery</a><a href="#returns">Returns</a><a href="#reviews">Reviews</a><a href="#admin">Admin</a><button type="button" id="openCartLink" aria-haspopup="dialog" aria-controls="cartDialog" aria-expanded="false">Cart (<span id="cartCount">0</span>)</button>
 </nav>
 <div class="hero" id="home">
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
@@ -633,7 +633,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 </section>
 <footer>
  © 2026 ZOVIK. All Rights Reserved.
- <p><a href="#about" style="color:var(--gold2)">About</a> · <a href="#privacy" style="color:var(--gold2)">Privacy Policy</a> · <a href="#terms" style="color:var(--gold2)">Terms & Conditions</a> · <a href="#returns" style="color:var(--gold2)">Return & Exchange</a></p>
+ <nav aria-label="Legal links"><p><a href="#about" style="color:var(--gold2)">About</a> · <a href="#privacy" style="color:var(--gold2)">Privacy Policy</a> · <a href="#terms" style="color:var(--gold2)">Terms & Conditions</a> · <a href="#returns" style="color:var(--gold2)">Return & Exchange</a></p></nav>
 </footer>
 <dialog id="productDetails" class="image-viewer" aria-label="পণ্যের বিস্তারিত">
  <button type="button" id="closeProductDetails" class="viewer-close" aria-label="বন্ধ করুন">×</button>
@@ -850,7 +850,10 @@ function renderCart(){
  summary.innerHTML="পণ্য: "+count+" টি<br>সাবটোটাল: ৳"+subtotal+"<br><small>ডেলিভারি চার্জ checkout-এ যোগ হবে।</small>";
  checkout.disabled=false;
 }
-document.getElementById("openCartLink").addEventListener("click",e=>{e.preventDefault();renderCart();document.getElementById("cartDialog").showModal();});
+const openCartButton=document.getElementById("openCartLink");
+const cartDialog=document.getElementById("cartDialog");
+openCartButton.addEventListener("click",()=>{renderCart();cartDialog.showModal();openCartButton.setAttribute("aria-expanded","true");});
+cartDialog.addEventListener("close",()=>{openCartButton.setAttribute("aria-expanded","false");openCartButton.focus();});
 document.getElementById("closeCart").addEventListener("click",()=>document.getElementById("cartDialog").close());
 document.getElementById("closeSizeChart").addEventListener("click",()=>document.getElementById("sizeChartDialog").close());
 document.getElementById("cartCheckout").addEventListener("click",()=>{
@@ -914,6 +917,27 @@ function openOrder(product){
  updateOrderPrice();
  document.getElementById("orderModal").classList.remove("hidden");
 }
+// Keep the current section announced to assistive technology.
+const mainNav=document.querySelector('nav[aria-label="Main navigation"]');
+const sectionLinks=[...mainNav.querySelectorAll('a[href^="#"]')];
+const navSections=sectionLinks.map(link=>document.getElementById(link.getAttribute("href").slice(1))).filter(Boolean);
+function setCurrentNavLink(id){
+ sectionLinks.forEach(link=>{
+  if(link.getAttribute("href")==="#"+id)link.setAttribute("aria-current","page");
+  else link.removeAttribute("aria-current");
+ });
+}
+if("IntersectionObserver" in window){
+ const navObserver=new IntersectionObserver(entries=>{
+  const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
+  if(visible.length)setCurrentNavLink(visible[0].target.id);
+ },{rootMargin:"-18% 0px -65% 0px",threshold:[0,0.1,0.25,0.5]});
+ navSections.forEach(section=>navObserver.observe(section));
+}
+sectionLinks.forEach(link=>link.addEventListener("click",()=>setCurrentNavLink(link.getAttribute("href").slice(1))));
+window.addEventListener("hashchange",()=>{const id=decodeURIComponent(location.hash.slice(1));if(navSections.some(section=>section.id===id))setCurrentNavLink(id);});
+if(location.hash&&navSections.some(section=>section.id===decodeURIComponent(location.hash.slice(1))))setCurrentNavLink(decodeURIComponent(location.hash.slice(1)));
+else if(window.scrollY<80)setCurrentNavLink("home");
 document.getElementById("productSearch").addEventListener("input",applyCatalogFilters);
 document.getElementById("categoryFilter").addEventListener("change",applyCatalogFilters);
 function applyCatalogFilters(){
