@@ -9,7 +9,6 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 const ALLOWED_ORIGINS = new Set([
   // Dedicated staging Worker only. Production origins are intentionally excluded.
   "https://muddy-haze-5ca6zovik-staging.zovikbd.workers.dev",
-  "https://muddy-haze-5ca6zovik-staging.zovik-staging.workers.dev",
 ]);
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
