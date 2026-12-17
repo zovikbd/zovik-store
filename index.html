@@ -742,7 +742,8 @@ function showPasswordRecovery(){
 }
 if(db){db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){passwordRecoveryMode=true;showPasswordRecovery();}});}
 if(passwordRecoveryMode)showPasswordRecovery();
-const SAFE_TEST_MODE = new URLSearchParams(window.location.search).get("zovik_test") === "1";
+const IS_ZOVIK_STAGING = window.location.hostname === "muddy-haze-5ca6zovik-staging.zovikbd.workers.dev";
+const SAFE_TEST_MODE = IS_ZOVIK_STAGING && new URLSearchParams(window.location.search).get("zovik_test") === "1";
 const testModeToggle=document.getElementById("testModeToggle");
 if(testModeToggle){
  const modeUrl=new URL(window.location.href);
@@ -859,7 +860,6 @@ async function loadProducts(){
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
-  const isStagingSite=/zovik-staging|zovik-staging\.workers\.dev|muddy-haze-.*zovik-staging/i.test(window.location.hostname);
   const stockLabel=`<p class="muted stock-label">${SAFE_TEST_MODE?"স্টেজিং নমুনা স্টক: ":"স্টক: "}${safeText(p.availableStock)} পিস</p>`;
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
