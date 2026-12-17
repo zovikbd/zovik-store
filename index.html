@@ -748,7 +748,7 @@ if(testModeToggle){
  const modeUrl=new URL(window.location.href);
  if(SAFE_TEST_MODE){
   modeUrl.searchParams.delete("zovik_test");
-  testModeToggle.textContent="EXIT SAFE TEST MODE — LIVE ADMIN";
+  testModeToggle.textContent="EXIT SAFE TEST MODE — STAGING ADMIN";
  }else{
   modeUrl.searchParams.set("zovik_test","1");
   testModeToggle.textContent="OPEN SAFE TEST MODE";
@@ -860,7 +860,7 @@ async function loadProducts(){
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
   const isStagingSite=/zovik-staging|zovik-staging\.workers\.dev|muddy-haze-.*zovik-staging/i.test(window.location.hostname);
-  const stockLabel=`<p class="muted stock-label">স্টেজিং নমুনা স্টক: ${safeText(p.availableStock)} পিস</p>`;
+  const stockLabel=`<p class="muted stock-label">${SAFE_TEST_MODE?"স্টেজিং নমুনা স্টক: ":"স্টক: "}${safeText(p.availableStock)} পিস</p>`;
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
@@ -1373,7 +1373,7 @@ async function loadOrders(){
  const box=document.getElementById("ordersList");box.textContent="অর্ডার লোড হচ্ছে...";
  let data,error;
  if(SAFE_TEST_MODE){
-  data=[{id:"zovik-test-order-ui",_zovik_test:true,customer_name:"ZOVIK TEST CUSTOMER",product_name:"TEST PRODUCT — কোনো বাস্তব অর্ডার নয়",size:"L",phone:"01XXXXXXXXX",address:"TEST ADDRESS",quantity:3,subtotal:2140,delivery_charge:0,total:2140,stock_deducted:false,status:testOrderStatus,order_items:[{product_name:"ZOVIK Oversized T-Shirt",size:"L",quantity:2,price:650},{product_name:"Fine Knit Polo",size:"M",quantity:1,price:840}],created_at:new Date().toISOString()}];
+  data=[{id:"zovik-test-order-ui",_zovik_test:true,customer_name:"ZOVIK TEST CUSTOMER",product_name:"TEST PRODUCT — কোনো বাস্তব অর্ডার নয়",size:"L",phone:"01XXXXXXXXX",address:"TEST ADDRESS",quantity:3,subtotal:3290,delivery_charge:60,total:3350,stock_deducted:false,status:testOrderStatus,order_items:[{product_name:"ZOVIK Oversized T-Shirt",size:"L",quantity:2,price:650},{product_name:"Fine Knit Polo",size:"M",quantity:1,price:1990}],created_at:new Date().toISOString()}];
  }else{
   const result=await db.from("orders").select("*,order_items(product_name,size,quantity,price)").order("created_at",{ascending:false}).limit(100);
   data=result.data;error=result.error;
