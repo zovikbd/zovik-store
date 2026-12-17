@@ -453,14 +453,18 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 
 
-/* Final viewport rule: readable single-column cards on narrow phones */
-@media(max-width:360px){
-  #shop .products{grid-template-columns:1fr !important;}
-  #shop .card{width:100%;}
+/* Final mobile viewport rule: keep two product cards per row on all phones */
+@media(max-width:700px){
+  #shop .products{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px;}
+  #shop .card{width:100%;min-width:0;}
   #shop .product-media{aspect-ratio:1/1.02;}
 }
-@media(min-width:361px) and (max-width:700px){
-  #shop .products{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+@media(max-width:360px){
+  #shop .card{padding:6px;}
+  #shop .card h3{font-size:13px;}
+  #shop .card .muted:not(.stock-label){font-size:10px;}
+  #shop .card .price{font-size:16px;}
+  #shop .card .orderButton{min-height:40px;padding:8px 3px;font-size:9px;letter-spacing:0;}
 }
 </style>
 </head>
