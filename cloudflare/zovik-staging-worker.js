@@ -4,7 +4,7 @@
  * Deploy only to the dedicated Cloudflare Worker:
  * muddy-haze-5ca6zovik-staging
  */
-const SOURCE = "https://raw.githubusercontent.com/zovikbd/zovik-store/1f73e1ae5a725be4ea77846dde5b05dcd38121cf";
+const SOURCE = "https://raw.githubusercontent.com/zovikbd/zovik-store/a7ceb7a9666e816c1f36308ff24106c8e2678733";
 
 export default {
   async fetch(request) {
