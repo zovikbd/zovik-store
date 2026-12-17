@@ -858,7 +858,7 @@ async function loadProducts(){
  availableProducts.forEach(p=>{
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
-  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>ZOVIK PREMIUM FASHION</small></div>`;
+  const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>PREMIUM FASHION</small></div>`;
   const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
   const stockLabel=`<p class="muted stock-label">${SAFE_TEST_MODE?"স্টেজিং নমুনা স্টক: ":"স্টক: "}${safeText(p.availableStock)} পিস</p>`;
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
