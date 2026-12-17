@@ -291,6 +291,11 @@ footer p{margin:8px 0 0}
 }
 
 
+/* Ensure both Safe Test Mode review actions remain visible on narrow screens */
+.safe-review-actions{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:12px}
+.safe-review-actions .btn{display:inline-flex!important;flex:1 1 140px;grid-column:auto!important;width:auto;min-width:0;min-height:46px;padding:12px 10px;white-space:normal;letter-spacing:.4px;opacity:1}
+.safe-review-actions .btn:disabled{opacity:.55}
+
 /* Cart and size guide compact UI */
 .details-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .details-actions .btn{grid-column:1/-1}
@@ -1142,7 +1147,7 @@ async function loadAdminReviews(){
   const stars=document.createElement("p");stars.style.color="var(--gold2)";stars.textContent="★★★★★";
   const body=document.createElement("p");body.textContent="এটি শুধু Admin Review বোতাম পরীক্ষার নমুনা। কোনো বাস্তব ক্রেতার রিভিউ নয়।";
   const status=document.createElement("p");status.className="muted";status.textContent="অবস্থা: অনুমোদনের অপেক্ষায় (TEST ONLY)";
-  const actions=document.createElement("div");actions.className="details-actions";
+  const actions=document.createElement("div");actions.className="details-actions safe-review-actions";
   const approve=document.createElement("button");approve.type="button";approve.className="btn smallbtn";approve.textContent="Approve & Publish";
   const reject=document.createElement("button");reject.type="button";reject.className="btn smallbtn";reject.textContent="Reject & Delete";
   reject.style.borderColor="#a44";reject.style.color="#f2aaaa";
