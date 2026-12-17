@@ -331,7 +331,12 @@ nav{flex-wrap:wrap;row-gap:8px}
  #shop .card:hover .product-media img{transform:scale(1.01)}
 }
 @media(max-width:360px){
- #shop .products{grid-template-columns:1fr}
+ #shop .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #shop .card{padding:6px;min-width:0}
+ #shop .card h3{font-size:13px}
+ #shop .card .muted:not(.stock-label){font-size:10px}
+ #shop .card .price{font-size:15px}
+ #shop .card .orderButton{min-height:40px;padding:8px 3px;font-size:9px;letter-spacing:0}
  #shop .product-media{aspect-ratio:1/1.02}
 }
 
@@ -1170,6 +1175,7 @@ function showLogin(){document.getElementById("loginPanel").classList.remove("hid
 document.getElementById("requestPasswordReset").addEventListener("click",async()=>{
  const email=document.getElementById("adminEmail").value.trim();
  const msg=document.getElementById("loginMessage");
+ if(!db){msg.textContent="Admin সংযোগ প্রস্তুত নয়। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";return;}
  if(!email){msg.textContent="প্রথমে Admin email লিখুন, তারপর Forgot Password চাপুন।";document.getElementById("adminEmail").focus();return;}
  const button=document.getElementById("requestPasswordReset");
  button.disabled=true;msg.textContent="Staging password recovery email পাঠানো হচ্ছে...";
@@ -1203,7 +1209,9 @@ document.getElementById("passwordRecoveryForm").addEventListener("submit",async 
 });
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const msg=document.getElementById("loginMessage");msg.textContent="লগইন হচ্ছে...";
+ e.preventDefault();const msg=document.getElementById("loginMessage");
+ if(!db){msg.textContent="Admin সংযোগ প্রস্তুত নয়। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";return;}
+ msg.textContent="লগইন হচ্ছে...";
  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
  const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
  try{
