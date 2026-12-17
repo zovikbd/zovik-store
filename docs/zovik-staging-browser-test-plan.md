@@ -1,46 +1,74 @@
-# ZOVIK staging Worker: CORS and API test plan
+# ZOVIK Staging Worker: current safe test plan
 
-## Proposed Worker address
-- Worker name: `zovik-staging`
-- Expected `workers.dev` origin: `https://zovik-staging.zovikbd.workers.dev`
-- This hostname is a proposal only. It is not reserved or deployed until Cloudflare creates the separate Worker and confirms the assigned URL.
-- Never attach this staging origin to the existing Production Worker.
+## Confirmed Staging environment
 
-## CORS configuration
-The staging Edge Function allowlist includes the proposed staging origin and retains the two existing Production origins. The staging Edge Function must be deployed only to Supabase project `wrzkiszshrvitrmpruwj`; do not deploy this source to the Production Supabase project.
+- Git branch: `staging/zovik-checkout`
+- Cloudflare Worker: `muddy-haze-5ca6zovik-staging`
+- Staging URL: `https://muddy-haze-5ca6zovik-staging.zovikbd.workers.dev/`
+- Staging Supabase project: `wrzkiszshrvitrmpruwj`
+- Staging Edge Function: `zovik-checkout` (observed active, version 5)
+- Edge Function CORS allowlist: the exact Staging Worker origin above. Production origins are intentionally excluded.
+- The Worker proxies the current Staging branch from GitHub Raw and accepts only GET/HEAD requests.
 
-Expected behavior after deployment:
-1. `OPTIONS` from the exact staging origin: HTTP 204, `Access-Control-Allow-Origin` exactly equals the staging origin.
-2. Request from an unlisted origin: HTTP 403 and no permissive CORS header.
-3. `POST` from the staging origin: continue to JSON/action validation.
+## Production safety boundary
 
-## Safe HTTP/API checks (staging only)
-Run only after the separate Worker and staging Edge Function are deployed and the staging function's server-side environment variables are verified in Supabase. Never expose or paste the service-role key.
+Do not merge this branch, deploy the Production Worker, change the Production Supabase project, create real orders, submit real reviews, or alter Production stock. All tests in this plan are Staging-only. Never paste or expose a service-role key.
+
+## Current read-only database snapshot
+
+Last checked against Staging project `wrzkiszshrvitrmpruwj`:
+
+- Products: 5; each has demo stock 5 and reserved stock 0.
+- Orders: 0; order items: 0.
+- Customer reviews: 0.
+- Admin allowlist rows: 1.
+- Expenses: 0; delivery shipments: 0.
+- Product image_url fields are empty. The frontend has five Staging Storage URL mappings, but the image objects still need to be uploaded to the Staging bucket before real product photos can display.
+- All inspected public tables have RLS enabled.
+- Checkout, review, and rate-limit RPC functions are executable by service_role only; they are SECURITY DEFINER with an empty search_path and schema-qualified table/function references.
+- Supabase Security Advisor currently reports Leaked Password Protection disabled. This remains a Staging Auth dashboard setting to review; Production must not be changed.
+
+This is a snapshot, not a guarantee of current state. Recheck before any test that could affect data.
+
+## Safe HTTP/API checks (Staging only)
+
+Only use deliberately invalid requests that cannot create an order or review. Do not send a valid checkout or review payload.
 
 | Check | Request | Expected result | Data effect |
 |---|---|---|---|
-| Preflight | OPTIONS, staging Origin | 204 and exact allow-origin | None |
-| Wrong origin | OPTIONS or POST, unlisted Origin | 403 | None |
-| Wrong method | GET, staging Origin | 405 | None |
-| Invalid JSON | POST body `{` | 400 | None |
-| Invalid action | POST valid JSON with unsupported action | 400 | None |
-| Invalid phone | POST with malformed phone | 400 | None |
+| CORS preflight | OPTIONS with exact Staging Origin | 204; exact Staging allow-origin | None |
+| Wrong origin | OPTIONS or POST with an unlisted Origin | 403; no permissive CORS header | None |
+| Wrong method | GET to the Edge Function with Staging Origin | 405 | None |
+| Invalid JSON | POST body `{` with Staging Origin | 400 | None |
+| Invalid action | POST valid JSON with unsupported action and otherwise valid phone | 400 | None |
+| Invalid phone | POST checkout with malformed phone | 400 | None |
 | Missing checkout fields | POST checkout with required fields omitted | 400 | None |
 | Oversized payload | POST body above 16 KiB | 413 | None |
 
-Do not submit a valid checkout payload in this smoke-test pass. A valid request can create an order and affect stock. No production orders, review submissions, stock changes, or production SQL changes are permitted.
+The function's Origin check is a browser CORS control, not proof of caller identity; a non-browser client can forge an Origin header. Do not treat CORS alone as bot or fraud protection.
 
-## Browser checks after HTTP checks pass
-- Open only the staging Worker URL.
-- Confirm the staging catalog loads from the staging Supabase project.
-- Confirm the cart and checkout form render.
-- Validate required-field and invalid-phone messages without submitting a valid order.
-- Confirm review form is visible but do not submit a review.
-- Verify browser Network requests target only the staging Supabase host and the staging Edge Function.
-- Confirm the Production Worker and Production Supabase project remain untouched.
+## Browser checks
 
-## Current blockers
-- The Worker hostname is not yet created/reserved by Cloudflare.
-- Cloudflare deployment and browser tests are intentionally pending because metered browser automation has not been approved.
-- The Edge Function must be redeployed to staging after the CORS allowlist change.
-- Verify staging Edge Function secrets are configured in the Supabase dashboard before HTTP integration tests.
+Open only the Staging URL, preferably with `?zovik_test=1` for the visible Safe Test Mode banner.
+
+- Confirm the catalog loads from the Staging Supabase host only.
+- Confirm cart and checkout render.
+- Check required-field and malformed-phone validation only; do not submit a valid order.
+- Confirm review form visibility; do not submit a review.
+- Confirm Admin sign-in and authorized Admin view without changing orders, stock, reviews, expenses, or shipments.
+- Inspect Network requests: no Production Supabase project or Production Worker requests should be made by Staging.
+- Check mobile layout, navigation labels, footer/legal links, keyboard access, and visible focus.
+- Confirm the Safe Test Mode flag is effective only on the dedicated Staging hostname.
+
+## Remaining blockers / unverified checks
+
+- Live browser interaction and mobile verification have not been independently confirmed in this run.
+- Safe HTTP/API smoke tests have not been executed yet.
+- The five actual WebP image objects are not present in the Staging bucket; upload them to Staging only when the assets are available.
+- Staging Auth Leaked Password Protection remains disabled according to the Security Advisor; enable it in Staging Auth settings after reviewing the setting. Do not change Production.
+- Checkout fraud resistance beyond input validation and rate limiting needs a separate review. Do not assume an Origin header is authentication.
+- Pathao Pay and courier integration remain pending and must not be represented as active until credentials, merchant approval, and end-to-end tests are complete.
+
+## Test data safety
+
+Do not create a valid checkout, submit a review, alter product stock, confirm/cancel orders, or add expenses/shipments as part of smoke testing. If a controlled end-to-end test is later required, first agree on a dedicated Staging-only test procedure and verify its cleanup/rollback behavior.
