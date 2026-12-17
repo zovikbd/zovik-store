@@ -1147,9 +1147,25 @@ async function loadAdminReviews(){
   const stars=document.createElement("p");stars.style.color="var(--gold2)";stars.textContent="★★★★★";
   const body=document.createElement("p");body.textContent="এটি শুধু Admin Review বোতাম পরীক্ষার নমুনা। কোনো বাস্তব ক্রেতার রিভিউ নয়।";
   const status=document.createElement("p");status.className="muted";status.textContent="অবস্থা: অনুমোদনের অপেক্ষায় (TEST ONLY)";
-  const actions=document.createElement("div");actions.className="details-actions safe-review-actions";
+  const actions=document.createElement("div");actions.className="safe-review-actions";
+  actions.style.setProperty("display","grid","important");
+  actions.style.setProperty("grid-template-columns","minmax(0,1fr)","important");
+  actions.style.setProperty("gap","10px","important");
+  actions.style.setProperty("width","100%","important");
+  actions.style.setProperty("overflow","visible","important");
   const approve=document.createElement("button");approve.type="button";approve.className="btn smallbtn";approve.textContent="Approve & Publish";
   const reject=document.createElement("button");reject.type="button";reject.className="btn smallbtn";reject.textContent="Reject & Delete";
+  for(const actionButton of [approve,reject]){
+   actionButton.style.setProperty("display","block","important");
+   actionButton.style.setProperty("visibility","visible","important");
+   actionButton.style.setProperty("opacity","1","important");
+   actionButton.style.setProperty("position","relative","important");
+   actionButton.style.setProperty("width","100%","important");
+   actionButton.style.setProperty("min-height","48px","important");
+   actionButton.style.setProperty("grid-column","1","important");
+   actionButton.style.setProperty("white-space","normal","important");
+   actionButton.style.setProperty("z-index","1","important");
+  }
   reject.style.borderColor="#a44";reject.style.color="#f2aaaa";
   const finish=(label)=>{status.textContent="TEST RESULT: "+label+" — কোনো বাস্তব রিভিউ বা ডেটাবেস পরিবর্তন হয়নি।";approve.disabled=true;reject.disabled=true;};
   approve.addEventListener("click",()=>finish("Approve simulation successful"));
