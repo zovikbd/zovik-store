@@ -1207,7 +1207,7 @@ document.getElementById("requestPasswordReset").addEventListener("click",async()
  const button=document.getElementById("requestPasswordReset");
  button.disabled=true;msg.textContent="Staging password recovery email পাঠানো হচ্ছে...";
  try{
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/#admin"});
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/"});
   if(error){msg.textContent="রিকভারি ইমেইল পাঠানো যায়নি: "+(error.message||"পরে চেষ্টা করুন");return;}
   msg.textContent="রিকভারি লিংক পাঠানোর অনুরোধ সফল। ইমেইল ইনবক্স ও Spam/Junk ফোল্ডার দেখুন।";
  }catch(error){console.error("ZOVIK password reset request error:",error);msg.textContent="রিকভারি অনুরোধে সংযোগ সমস্যা হয়েছে।";}
