@@ -1162,6 +1162,7 @@ async function loadAdminReviews(){
   /* Premium black-and-gold reject action; avoid harsh red */
   reject.style.setProperty("color","#ffffff","important");
   reject.style.setProperty("-webkit-text-fill-color","#ffffff","important");
+  reject.style.setProperty("background","#17120a none","important");
   reject.style.setProperty("background-color","#17120a","important");
   reject.style.setProperty("background-image","none","important");
   reject.style.setProperty("border","2px solid #c49a48","important");
@@ -1190,7 +1191,7 @@ async function loadAdminReviews(){
    const actions=document.createElement("div");actions.className="details-actions";
    const approve=document.createElement("button");approve.className="btn smallbtn";approve.textContent="Approve & Publish";
    approve.onclick=async()=>{approve.disabled=true;const {data:updated,error:updateError}=await db.from("product_reviews").update({approved:true}).eq("id",r.id).eq("approved",false).select("id").maybeSingle();if(updateError||!updated){alert("রিভিউ প্রকাশ করা যায়নি: "+(updateError?.message||"রিভিউটি আর অপেক্ষমাণ নেই বা অনুমতি নেই"));approve.disabled=false;return;}await Promise.all([loadAdminReviews(),loadPublicReviews()]);};
-   const reject=document.createElement("button");reject.type="button";reject.className="btn smallbtn";reject.textContent="Reject & Delete";reject.style.borderColor="#a44";reject.style.color="#f2aaaa";
+   const reject=document.createElement("button");reject.type="button";reject.className="btn smallbtn";reject.textContent="Reject & Delete";reject.style.setProperty("background","#17120a none","important");reject.style.setProperty("background-color","#17120a","important");reject.style.setProperty("background-image","none","important");reject.style.setProperty("border","2px solid #c49a48","important");reject.style.setProperty("color","#ffffff","important");reject.style.setProperty("-webkit-text-fill-color","#ffffff","important");reject.style.setProperty("font-weight","900","important");reject.style.setProperty("text-shadow","none","important");
    reject.onclick=async()=>{if(!confirm("এই অপেক্ষমাণ রিভিউটি স্থায়ীভাবে মুছে ফেলবেন?"))return;reject.disabled=true;const {data:removed,error:removeError}=await db.from("product_reviews").delete().eq("id",r.id).eq("approved",false).select("id").maybeSingle();if(removeError||!removed){alert("রিভিউ বাতিল করা যায়নি: "+(removeError?.message||"রিভিউটি আর অপেক্ষমাণ নেই বা অনুমতি নেই"));reject.disabled=false;return;}await loadAdminReviews();};
    actions.append(approve,reject);item.appendChild(actions);
   }
