@@ -487,7 +487,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="hero" id="home">
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
 <img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="hero-fallback" aria-label="ZOVIK Premium Men's Fashion"><strong>ZOVIK</strong><span>PREMIUM MEN'S FASHION</span><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p></div>
-<div class="hero-action"><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
+<div class="hero-action"><button type="button" class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
 </div>
 <section id="shop">
 <h2>OUR COLLECTION</h2>
@@ -607,8 +607,8 @@ nav{flex-wrap:wrap;row-gap:8px}
 </form>
 <p id="addProductMessage" class="muted" aria-live="polite"></p>
 <h3 style="color:var(--gold)">পণ্যের তালিকা</h3><div id="adminProducts" class="orderbox">পণ্য লোড হচ্ছে...</div>
-<button class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
-<button class="btn smallbtn" id="logout">Logout</button>
+<button type="button" class="btn smallbtn" id="refreshOrders">Refresh Orders</button>
+<button type="button" class="btn smallbtn" id="logout">Logout</button>
 <div id="ordersList" class="orderbox"></div>
 
 <h3 style="color:var(--gold)">ব্যবসার হিসাব ও রিপোর্ট</h3>
@@ -874,7 +874,7 @@ async function loadProducts(){
   card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
-  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}${stockLabel}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"UNAVAILABLE":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
+  card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}${stockLabel}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button type="button" class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"UNAVAILABLE":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
   card.querySelector(".detailsButton:not(.addCartButton)").addEventListener("click",()=>{
    document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
    document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
