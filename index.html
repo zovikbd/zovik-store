@@ -553,13 +553,13 @@ nav{flex-wrap:wrap;row-gap:8px}
 <h3 style="color:var(--gold2)">আপনার অভিজ্ঞতা জানান</h3>
 <form id="reviewForm">
 <label for="reviewOrderId">অর্ডার নম্বর (UUID)</label>
-<input id="reviewOrderId" type="text" autocomplete="off" placeholder="অর্ডার নম্বর লিখুন" required>
+<input id="reviewOrderId" aria-label="অর্ডার নম্বর" type="text" autocomplete="off" placeholder="অর্ডার নম্বর লিখুন" required>
 <label for="reviewPhone">অর্ডারে দেওয়া মোবাইল নম্বর</label>
-<input id="reviewPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
+<input id="reviewPhone" aria-label="অর্ডারের মোবাইল নম্বর" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="অর্ডারে দেওয়া মোবাইল নম্বর" required>
 <label for="reviewRating">রেটিং</label>
-<select id="reviewRating" required><option value="">রেটিং নির্বাচন করুন</option><option value="5">৫ — চমৎকার</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select>
+<select id="reviewRating" aria-label="রিভিউ রেটিং" required><option value="">রেটিং নির্বাচন করুন</option><option value="5">৫ — চমৎকার</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select>
 <label for="reviewText">আপনার অভিজ্ঞতা</label>
-<textarea id="reviewText" maxlength="1000" minlength="5" placeholder="আপনার বাস্তব অভিজ্ঞতা লিখুন" required></textarea>
+<textarea id="reviewText" aria-label="আপনার পণ্যের অভিজ্ঞতা" maxlength="1000" minlength="5" placeholder="আপনার বাস্তব অভিজ্ঞতা লিখুন" required></textarea>
 <button class="btn" type="submit">SUBMIT REVIEW</button>
 </form>
 <p id="reviewMessage" class="muted" aria-live="polite"></p>
@@ -596,13 +596,13 @@ nav{flex-wrap:wrap;row-gap:8px}
 <a id="testModeToggle" class="mode-link" href="#" rel="nofollow">OPEN SAFE TEST MODE</a>
 <h3 style="color:var(--gold)">নতুন পণ্য যোগ করুন</h3>
 <form id="addProductForm">
-<input id="newProductName" type="text" maxlength="120" placeholder="পণ্যের নাম" required>
-<textarea id="newProductDescription" maxlength="1500" placeholder="পণ্যের বিবরণ"></textarea>
-<input id="newProductPrice" type="number" min="1" step="0.01" placeholder="দাম (৳)" required>
-<input id="newProductCost" type="number" min="0" step="0.01" placeholder="ক্রয়মূল্য (৳) — জানা থাকলে দিন">
-<input id="newProductImage" type="url" placeholder="ছবির Public URL (ঐচ্ছিক)">
-<input id="newProductSizes" type="text" maxlength="100" placeholder="সাইজ: M, L, XL, XXL">
-<input id="newProductStock" type="number" min="0" max="100000" step="1" value="0" placeholder="প্রকৃত স্টক" required>
+<input id="newProductName" aria-label="পণ্যের নাম" type="text" maxlength="120" placeholder="পণ্যের নাম" required>
+<textarea id="newProductDescription" aria-label="পণ্যের বিবরণ" maxlength="1500" placeholder="পণ্যের বিবরণ"></textarea>
+<input id="newProductPrice" aria-label="বিক্রয়মূল্য টাকা" type="number" min="1" step="0.01" placeholder="দাম (৳)" required>
+<input id="newProductCost" aria-label="ক্রয়মূল্য টাকা" type="number" min="0" step="0.01" placeholder="ক্রয়মূল্য (৳) — জানা থাকলে দিন">
+<input id="newProductImage" aria-label="পণ্যের ছবির HTTPS URL" type="url" placeholder="ছবির Public URL (ঐচ্ছিক)">
+<input id="newProductSizes" aria-label="পণ্যের সাইজসমূহ" type="text" maxlength="100" placeholder="সাইজ: M, L, XL, XXL">
+<input id="newProductStock" aria-label="প্রকৃত পণ্যের স্টক" type="number" min="0" max="100000" step="1" value="0" placeholder="প্রকৃত স্টক" required>
 <button class="btn" type="submit">ADD PRODUCT</button>
 </form>
 <p id="addProductMessage" class="muted" aria-live="polite"></p>
@@ -616,32 +616,32 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 <h3 style="color:var(--gold)">স্টক যোগ/সমন্বয়</h3>
 <form id="stockForm">
-<select id="stockProduct" required><option value="">পণ্য নির্বাচন করুন</option></select>
-<select id="stockMovementType"><option value="purchase">নতুন পণ্য কেনা (+)</option><option value="return">রিটার্ন পণ্য (+)</option><option value="adjustment">স্টক সমন্বয় (+/-)</option><option value="damage">নষ্ট/ক্ষতি (-)</option></select><input id="stockQuantityChange" type="number" step="1" placeholder="পরিমাণ (সমন্বয়ে + বা -)" required>
-<input id="stockUnitCost" type="number" min="0" step="0.01" placeholder="প্রতি পিস ক্রয়মূল্য (ঐচ্ছিক)">
-<input id="stockNote" maxlength="300" placeholder="নোট (ঐচ্ছিক)">
+<select id="stockProduct" aria-label="স্টক সমন্বয়ের পণ্য নির্বাচন" required><option value="">পণ্য নির্বাচন করুন</option></select>
+<select id="stockMovementType" aria-label="স্টক পরিবর্তনের ধরন"><option value="purchase">নতুন পণ্য কেনা (+)</option><option value="return">রিটার্ন পণ্য (+)</option><option value="adjustment">স্টক সমন্বয় (+/-)</option><option value="damage">নষ্ট/ক্ষতি (-)</option></select><input id="stockQuantityChange" aria-label="স্টক পরিবর্তনের পরিমাণ" type="number" step="1" placeholder="পরিমাণ (সমন্বয়ে + বা -)" required>
+<input id="stockUnitCost" aria-label="প্রতি পিস ক্রয়মূল্য" type="number" min="0" step="0.01" placeholder="প্রতি পিস ক্রয়মূল্য (ঐচ্ছিক)">
+<input id="stockNote" aria-label="স্টক পরিবর্তনের নোট" maxlength="300" placeholder="নোট (ঐচ্ছিক)">
 <button class="btn" type="submit">স্টক আপডেট</button>
 </form>
 <p id="stockMessage" class="muted" aria-live="polite"></p>
 <div id="stockMovementList" class="orderbox">স্টক হিসাব লোড হচ্ছে...</div>
 <h3 style="color:var(--gold)">ব্যবসার খরচ যোগ করুন</h3>
 <form id="expenseForm">
-<input id="expenseCategory" maxlength="80" placeholder="খরচের ধরন (যেমন প্যাকেজিং)" required>
-<input id="expenseDescription" maxlength="300" placeholder="খরচের বিবরণ" required>
-<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ" required>
-<input id="expenseDate" type="date" required>
-<select id="expensePayment"><option value="cash">নগদ</option><option value="bank">ব্যাংক</option><option value="mobile_finance">মোবাইল ফাইন্যান্স</option><option value="other">অন্যান্য</option></select>
+<input id="expenseCategory" aria-label="খরচের ধরন" maxlength="80" placeholder="খরচের ধরন (যেমন প্যাকেজিং)" required>
+<input id="expenseDescription" aria-label="খরচের বিবরণ" maxlength="300" placeholder="খরচের বিবরণ" required>
+<input id="expenseAmount" aria-label="খরচের পরিমাণ টাকা" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ" required>
+<input id="expenseDate" aria-label="খরচের তারিখ" type="date" required>
+<select id="expensePayment" aria-label="খরচের পেমেন্ট পদ্ধতি"><option value="cash">নগদ</option><option value="bank">ব্যাংক</option><option value="mobile_finance">মোবাইল ফাইন্যান্স</option><option value="other">অন্যান্য</option></select>
 <button class="btn" type="submit">খরচ সংরক্ষণ</button>
 </form>
 <p id="expenseMessage" class="muted" aria-live="polite"></p>
 <h3 style="color:var(--gold)">কুরিয়ার ও ট্র্যাকিং</h3>
 <form id="shipmentForm">
-<select id="shipmentOrder" required><option value="">অর্ডার নির্বাচন করুন</option></select>
-<input id="shipmentCourier" maxlength="80" value="Pathao" placeholder="কুরিয়ার" required>
-<input id="shipmentTracking" maxlength="120" placeholder="ট্র্যাকিং নম্বর">
-<select id="shipmentStatus"><option value="not_booked">বুকিং হয়নি</option><option value="booked">বুকিং হয়েছে</option><option value="picked_up">পণ্য সংগ্রহ</option><option value="in_transit">পথে আছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="returned">ফেরত</option><option value="cancelled">বাতিল</option></select>
-<input id="shipmentFee" type="number" min="0" step="0.01" value="0" placeholder="কুরিয়ার খরচ">
-<textarea id="shipmentNotes" maxlength="500" placeholder="নোট (ঐচ্ছিক)"></textarea>
+<select id="shipmentOrder" aria-label="কুরিয়ার পাঠানোর অর্ডার" required><option value="">অর্ডার নির্বাচন করুন</option></select>
+<input id="shipmentCourier" aria-label="কুরিয়ার সেবার নাম" maxlength="80" value="Pathao" placeholder="কুরিয়ার" required>
+<input id="shipmentTracking" aria-label="কুরিয়ার ট্র্যাকিং নম্বর" maxlength="120" placeholder="ট্র্যাকিং নম্বর">
+<select id="shipmentStatus" aria-label="কুরিয়ারের বর্তমান অবস্থা"><option value="not_booked">বুকিং হয়নি</option><option value="booked">বুকিং হয়েছে</option><option value="picked_up">পণ্য সংগ্রহ</option><option value="in_transit">পথে আছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="returned">ফেরত</option><option value="cancelled">বাতিল</option></select>
+<input id="shipmentFee" aria-label="কুরিয়ার খরচ টাকা" type="number" min="0" step="0.01" value="0" placeholder="কুরিয়ার খরচ">
+<textarea id="shipmentNotes" aria-label="কুরিয়ার নোট" maxlength="500" placeholder="নোট (ঐচ্ছিক)"></textarea>
 <button class="btn" type="submit">ডেলিভারি তথ্য সংরক্ষণ</button>
 </form>
 <p id="shipmentMessage" class="muted" aria-live="polite"></p>
@@ -716,8 +716,8 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div class="panel" style="margin:30px auto">
 <h2 id="orderModalTitle">PLACE YOUR ORDER</h2>
 <form id="orderForm">
-<input id="customerName" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required><input id="customerPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
-<textarea id="customerAddress" maxlength="500" autocomplete="street-address" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
+<input id="customerName" aria-label="ক্রেতার নাম" maxlength="100" autocomplete="name" placeholder="আপনার নাম" required><input id="customerPhone" aria-label="ক্রেতার মোবাইল নম্বর" type="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+<textarea id="customerAddress" aria-label="ক্রেতার সম্পূর্ণ ঠিকানা" maxlength="500" autocomplete="street-address" placeholder="সম্পূর্ণ ঠিকানা" required></textarea>
 <label for="deliveryZone">ডেলিভারি এলাকা</label>
 <select id="deliveryZone" required>
 <option value="dhaka">ঢাকা শহর — ৳60</option>
@@ -728,7 +728,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <strong>পেমেন্ট পদ্ধতি: Cash on Delivery (COD)</strong><br>
 পণ্য হাতে পাওয়ার পর ডেলিভারি প্রতিনিধিকে মূল্য পরিশোধ করবেন। অনলাইনে অগ্রিম পেমেন্টের ব্যবস্থা বর্তমানে চালু নেই।
 </div>
-<select id="orderSize" required>
+<select id="orderSize" aria-label="পণ্যের সাইজ নির্বাচন" required>
 <option value="">সাইজ নির্বাচন করুন</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
 </select>
 <label for="orderQty">পরিমাণ</label>
