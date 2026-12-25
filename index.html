@@ -1418,7 +1418,7 @@ async function loadOrders(){
  data.forEach(o=>{
   const item=document.createElement("div");item.className="orderrow";
   const deliveryText=o.delivery_charge===null||o.delivery_charge===undefined?"রেকর্ডে নেই":(Number(o.delivery_charge)===0?"৳0 (রেকর্ডে ০)":"৳"+safeText(o.delivery_charge));
-  const stockText=o.stock_deducted===true?"স্টক বর্তমানে কাটা আছে":(o.stock_deducted===false?"স্টক বর্তমানে কাটা নেই":"স্টক অবস্থা অজানা");
+  const stockText=o.stock_deducted===true?"স্টক কাটা হয়েছে":(o.stock_reserved===true?"স্টক অর্ডারের জন্য সংরক্ষিত":(o.stock_deducted===false?"স্টক কাটা হয়নি":"স্টক অবস্থা অজানা"));
   const itemLines=Array.isArray(o.order_items)&&o.order_items.length?o.order_items.map(line=>safeText(line.product_name)+" · "+safeText(line.size||"সাইজ নেই")+" · "+safeText(line.quantity)+" × ৳"+safeText(line.price)).join("<br>"):safeText(o.product_name)+" · "+safeText(o.size)+" · "+safeText(o.quantity)+" × ৳"+safeText(o.unit_price);
   item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য:<br>${itemLines}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>সাবটোটাল: ৳${safeText(o.subtotal??(Number(o.total)-Number(o.delivery_charge)))} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
   const paySelect=document.createElement("select");
