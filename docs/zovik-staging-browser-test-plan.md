@@ -6,7 +6,7 @@
 - Cloudflare Worker: `muddy-haze-5ca6zovik-staging`
 - Staging URL: `https://muddy-haze-5ca6zovik-staging.zovikbd.workers.dev/`
 - Staging Supabase project: `wrzkiszshrvitrmpruwj`
-- Staging Edge Function: `zovik-checkout` (observed active, version 5)
+- Staging Edge Function: `zovik-checkout` (observed active, version 6)
 - Edge Function CORS allowlist: the exact Staging Worker origin above. Production origins are intentionally excluded.
 - The Worker proxies the current Staging branch from GitHub Raw and accepts only GET/HEAD requests.
 
@@ -23,9 +23,11 @@ Last checked against Staging project `wrzkiszshrvitrmpruwj`:
 - Customer reviews: 0.
 - Admin allowlist rows: 1.
 - Expenses: 0; delivery shipments: 0.
-- Product image_url fields are empty. The frontend has five Staging Storage URL mappings, but the image objects still need to be uploaded to the Staging bucket before real product photos can display.
+- All 5 active products have `image_url` values, but those URLs currently point to the Production public `products` bucket (read-only dependency). The dedicated Staging bucket `zovik-staging-products` is public and currently contains 0 objects. Do not claim Staging-hosted product images are ready until the five image objects are uploaded there and the product URLs are switched to the Staging bucket.
 - All inspected public tables have RLS enabled.
-- Checkout, review, and rate-limit RPC functions are executable by service_role only; they are SECURITY DEFINER with an empty search_path and schema-qualified table/function references.
+- Checkout, review, and rate-limit RPC functions are executable by `service_role` only; they are `SECURITY DEFINER` with an empty `search_path` and schema-qualified table/function references.
+- Pending checkout orders reserve stock transactionally. Admin confirmation converts the reservation into a stock deduction; cancellation releases an unconfirmed reservation or restores stock for a previously confirmed order. This logic was added in migration `20261225000200_reserve_stock_for_pending_orders`.
+- The Staging Storage bucket has admin-only INSERT, SELECT, UPDATE and DELETE object policies. The SELECT policy supports authenticated admin object listing and safe upsert flows; public image delivery is still controlled by the bucket's public setting.
 - Supabase Security Advisor currently reports Leaked Password Protection disabled. This remains a Staging Auth dashboard setting to review; Production must not be changed.
 
 This is a snapshot, not a guarantee of current state. Recheck before any test that could affect data.
@@ -62,13 +64,21 @@ Open only the Staging URL, preferably with `?zovik_test=1` for the visible Safe 
 
 ## Remaining blockers / unverified checks
 
-- Live browser interaction and mobile verification have not been independently confirmed in this run.
-- Safe HTTP/API smoke tests have not been executed yet.
-- The five actual WebP image objects are not present in the Staging bucket; upload them to Staging only when the assets are available.
-- Staging Auth Leaked Password Protection remains disabled according to the Security Advisor; enable it in Staging Auth settings after reviewing the setting. Do not change Production.
+- Live browser interaction and mobile verification have not been independently confirmed in this run. Do not mark desktop/mobile QA as PASS from static inspection.
+- Safe HTTP/API smoke tests have not been executed yet. Browser automation is currently blocked because the TinyFish wallet balance is negative; no top-up or paid action is authorized.
+- The five actual WebP image objects are not present in the Staging bucket; the current database image URLs still depend on the Production public bucket. Upload/copy them to Staging only when the source image bytes are available and update the product URLs after verifying each object.
+- Staging Auth Leaked Password Protection remains disabled according to the Security Advisor. This feature is not available on the current Free plan; do not upgrade or incur a charge without explicit approval. Do not change Production.
 - Checkout fraud resistance beyond input validation and rate limiting needs a separate review. Do not assume an Origin header is authentication.
 - Pathao Pay and courier integration remain pending and must not be represented as active until credentials, merchant approval, and end-to-end tests are complete.
 
 ## Test data safety
 
 Do not create a valid checkout, submit a review, alter product stock, confirm/cancel orders, or add expenses/shipments as part of smoke testing. If a controlled end-to-end test is later required, first agree on a dedicated Staging-only test procedure and verify its cleanup/rollback behavior.
+
+
+## Latest staging-only changes (2026-12-25)
+
+- Stock reservation migration applied to the Staging database; current read-only snapshot: 5 active products, 0 orders, 0 reserved orders, 0 reserved units.
+- Admin stock status text now distinguishes stock deducted from stock reserved for a pending order.
+- Added an idempotent migration file for the Staging Storage admin SELECT policy. The policy is present in the Staging database; the migration file is committed on `staging/zovik-checkout`.
+- No valid checkout, review submission, real payment, production data write, or stock adjustment was performed during this work.
