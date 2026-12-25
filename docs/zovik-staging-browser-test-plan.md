@@ -154,3 +154,11 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 - Safe Test Mode source-path audit: checkout returns before Edge Function invocation; coupon validation, review submission, order tracking, and return requests stop before invoking the function; stock, expense, shipment, and product-write handlers return or remain disabled; Admin coupon writes are blocked; review moderation and sample order status changes are local-only simulations. Payment controls on the sample order are disabled.
 - This is source/database verification only. No live browser interaction, mobile layout test, HTTP/API smoke request, valid checkout, review, or return request was executed. Keep those tests PENDING until a real non-destructive test is possible.
 - Current Security Advisor: Leaked Password Protection warning remains (plan limitation); the two internal-table RLS INFO findings above remain. Performance Advisor reports unused indexes while the Staging dataset has no operational workload; do not remove indexes solely on that basis.
+
+
+## Delivery copy clarification (2026-12-25)
+
+- Updated the Staging delivery section to label delivery times as estimates without claiming they are courier-published figures.
+- Clarified that a tracking update will be shared only when tracking information is available after courier handoff.
+- No Pathao API credentials, booking, tracking records, or production settings were changed.
+- Staging index commit: `e3ed22f7636e17f2ba1c3aec759222971661aa58`.
