@@ -1329,6 +1329,18 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  }finally{if(submit)submit.disabled=false;}
 });
 
+async function fetchAllAdminRows(query,pageSize=500){
+ const rows=[];
+ for(let offset=0;offset<100000;offset+=pageSize){
+  const {data,error}=await query.range(offset,offset+pageSize-1);
+  if(error)return {data:null,error};
+  const page=data||[];
+  rows.push(...page);
+  if(page.length<pageSize)return {data:rows,error:null};
+ }
+ return {data:null,error:{message:"তথ্যের পরিমাণ বেশি হওয়ায় হিসাব সম্পূর্ণ লোড করা যায়নি।"}};
+}
+
 async function loadBusinessManagement(){
  const summary=document.getElementById("businessSummary");
  if(!summary||!currentAdmin)return;
@@ -1348,11 +1360,11 @@ async function loadBusinessManagement(){
  }
  summary.textContent="হিসাব লোড হচ্ছে...";
  const [ordersResult,expensesResult,shipmentsResult,productsResult,stockResult]=await Promise.all([
-  db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,order_items(cost_price,quantity)").order("created_at",{ascending:false}).limit(500),
-  db.from("business_expenses").select("id,category,description,amount,expense_date,payment_method").order("expense_date",{ascending:false}).limit(300),
-  db.from("delivery_shipments").select("id,order_id,courier_name,tracking_number,status,delivery_fee,notes").order("created_at",{ascending:false}).limit(200),
+  fetchAllAdminRows(db.from("orders").select("id,customer_name,phone,address,total,subtotal,status,payment_status,payment_method,created_at,order_items(cost_price,quantity)").order("created_at",{ascending:false})),
+  fetchAllAdminRows(db.from("business_expenses").select("id,category,description,amount,expense_date,payment_method").order("expense_date",{ascending:false})),
+  fetchAllAdminRows(db.from("delivery_shipments").select("id,order_id,courier_name,tracking_number,status,delivery_fee,notes").order("created_at",{ascending:false})),
   db.from("products").select("id,name,cost_price,stock"),
-  db.from("stock_movements").select("id,product_id,movement_type,quantity_change,unit_cost,note,created_at").order("created_at",{ascending:false}).limit(100)
+  fetchAllAdminRows(db.from("stock_movements").select("id,product_id,movement_type,quantity_change,unit_cost,note,created_at").order("created_at",{ascending:false}))
  ]);
  const err=ordersResult.error||expensesResult.error||shipmentsResult.error||productsResult.error||stockResult.error;
  if(err){console.error("ZOVIK business dashboard error:",err);summary.textContent="হিসাব লোড হয়নি: "+err.message;return;}
