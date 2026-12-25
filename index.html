@@ -557,6 +557,20 @@ nav{flex-wrap:wrap;row-gap:8px}
 <p class="muted">ডেলিভারি চার্জ: ঢাকা ৳60 · আশেপাশে ৳80 · ঢাকার বাইরে ৳120।</p>
 </div>
 </section>
+<section id="track-order">
+ <h2>TRACK YOUR ORDER</h2>
+ <div class="panel">
+  <p class="muted">অর্ডার নম্বর ও অর্ডারে দেওয়া ফোন নম্বর দিয়ে ডেলিভারির অবস্থা দেখুন।</p>
+  <form id="trackOrderForm">
+   <label for="trackOrderId">অর্ডার নম্বর (UUID)</label>
+   <input id="trackOrderId" type="text" maxlength="36" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" placeholder="অর্ডার নম্বর লিখুন" required>
+   <label for="trackOrderPhone">অর্ডারে দেওয়া মোবাইল নম্বর</label>
+   <input id="trackOrderPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="মোবাইল নম্বর" required>
+   <button class="btn" type="submit">অর্ডার ট্র্যাক করুন</button>
+  </form>
+  <div id="trackOrderResult" class="orderbox" aria-live="polite"></div>
+ </div>
+</section>
 <section id="returns">
 <h2>RETURN & EXCHANGE POLICY</h2>
 <div class="panel">
@@ -1182,6 +1196,26 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
   msg.textContent="ধন্যবাদ! আপনার রিভিউ জমা হয়েছে। যাচাই ও অনুমোদনের পর ওয়েবসাইটে দেখানো হবে।";
   form.reset();
  }catch(err){console.error("ZOVIK review submit error:",err);msg.textContent="সংযোগ সমস্যা। পরে আবার চেষ্টা করুন।";}
+ finally{button.disabled=false;}
+});
+document.getElementById("trackOrderForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),box=document.getElementById("trackOrderResult");
+ if(SAFE_TEST_MODE){box.textContent="SAFE TEST MODE: বাস্তব অর্ডার ট্র্যাকিং বন্ধ।";return;}
+ if(!db){box.textContent="ট্র্যাকিং সংযোগ প্রস্তুত নয়। পরে আবার চেষ্টা করুন।";return;}
+ const p_order_id=document.getElementById("trackOrderId").value.trim();
+ const p_phone=document.getElementById("trackOrderPhone").value.trim();
+ button.disabled=true;box.textContent="অর্ডার যাচাই করা হচ্ছে...";
+ try{
+  const {data,error}=await db.functions.invoke("zovik-checkout",{body:{action:"track",p_order_id,p_phone}});
+  if(error||!data?.success){box.textContent="অর্ডার পাওয়া যায়নি। অর্ডার নম্বর ও ফোন নম্বর মিলিয়ে দেখুন।";return;}
+  const labels={pending:"অপেক্ষমাণ",new:"নতুন",confirmed:"নিশ্চিত",processing:"প্রস্তুত হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
+  const shipmentLabels={not_booked:"কুরিয়ার বুকিং হয়নি",booked:"বুকিং হয়েছে",picked_up:"কুরিয়ার পণ্য সংগ্রহ করেছে",in_transit:"পথে আছে",delivered:"ডেলিভারি সম্পন্ন",returned:"ফেরত এসেছে",cancelled:"বাতিল"};
+  const rows=[["অর্ডারের অবস্থা",labels[data.order_status]||data.order_status],["পেমেন্ট",data.payment_status==="paid"?"পরিশোধিত":data.payment_status==="refunded"?"ফেরত দেওয়া হয়েছে":"বকেয়া"],["কুরিয়ার",data.courier_name||"এখনো নির্ধারিত হয়নি"],["ডেলিভারি অবস্থা",shipmentLabels[data.shipment_status]||data.shipment_status]];
+  if(data.tracking_number)rows.push(["ট্র্যাকিং নম্বর",data.tracking_number]);
+  box.innerHTML="";
+  rows.forEach(([label,value])=>{const row=document.createElement("p"),b=document.createElement("b");b.textContent=label+": ";row.append(b,document.createTextNode(value));box.appendChild(row);});
+ }catch(err){console.error("ZOVIK order tracking error:",err);box.textContent="সাময়িক সংযোগ সমস্যা। পরে আবার চেষ্টা করুন।";}
  finally{button.disabled=false;}
 });
 document.getElementById("returnRequestForm").addEventListener("submit",async e=>{
