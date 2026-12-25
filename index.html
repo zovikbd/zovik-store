@@ -23,6 +23,7 @@ a{transition:color .2s,border-color .2s,background .2s}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 .skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:#f2dca3;color:#090909;font-weight:700;border-radius:4px}
 .skip-link:focus{top:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,48px);padding:17px 18px;background:rgba(8,8,8,.94);backdrop-filter:blur(14px);border-bottom:1px solid #8e713a}
 nav a{color:#e8d4a2;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
 nav a:hover{color:#fff}
@@ -485,6 +486,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 </nav>
 <main id="main" tabindex="-1">
 <div class="hero" id="home">
+<h1 class="sr-only">ZOVIK — Premium Men's Fashion</h1>
 <div class="hero-brand"><img class="brand-logo" src="zovik-logo.webp" alt="ZOVIK logo"></div>
 <img class="hero-banner" src="zovik-banner.webp" alt="ZOVIK Premium Men's Fashion Collection" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="hero-fallback" aria-label="ZOVIK Premium Men's Fashion"><strong>ZOVIK</strong><span>PREMIUM MEN'S FASHION</span><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p></div>
 <div class="hero-action"><button type="button" class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button></div>
