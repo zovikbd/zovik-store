@@ -80,5 +80,5 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 
 - Stock reservation migration applied to the Staging database; current read-only snapshot: 5 active products, 0 orders, 0 reserved orders, 0 reserved units.
 - Admin stock status text now distinguishes stock deducted from stock reserved for a pending order.
-- Added an idempotent migration file for the Staging Storage admin SELECT policy. The policy is present in the Staging database; the migration file is committed on `staging/zovik-checkout`.
+- Added migration `20261225085422_staging_admin_read_product_images`; the admin-only Storage SELECT policy is present in the Staging database and recorded in migration history.
 - No valid checkout, review submission, real payment, production data write, or stock adjustment was performed during this work.
