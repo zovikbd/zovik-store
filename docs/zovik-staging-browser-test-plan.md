@@ -141,3 +141,16 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 - This is a frontend-only Staging branch change. It does not alter database product descriptions, names, prices, images, stock, or Production.
 - Commit: `6360e85a7bcdf3ce95c9e9b9985abb21344d0ee3`.
 - Browser confirmation of the rendered result remains pending.
+
+
+## Independent Staging recheck (2026-12-25, latest)
+
+- Staging Supabase project is `ACTIVE_HEALTHY`; Edge Function `zovik-checkout` is ACTIVE at version 9.
+- Read-only database snapshot: products 5; orders, order items, coupons, coupon redemptions, reviews, return requests, business expenses, and delivery shipments are all 0. Each product still has stock 5 and reserved stock 0; cost_price remains NULL.
+- The dedicated `zovik-staging-products` Storage bucket still contains 0 objects. All five product `image_url` values still point to the Production public `products` bucket. These are read-only image dependencies; no Production objects or rows were changed. Do not claim the image migration is complete.
+- Both internal tables `coupon_redemptions` and `zovik_request_limits` have RLS enabled and no table privileges for anon or authenticated roles; the corresponding no-policy advisor INFO findings are expected for these service-role-only tables.
+- A catalog query confirms all 14 public-schema foreign keys have covering indexes (0 unindexed).
+- Static frontend audit: 0 duplicate HTML IDs; 13 in-page links and no missing anchor targets; 4 image elements and all have alt attributes; 2 external target-blank links both use noopener; no service-role/secret key in frontend source; Staging noindex metadata is present.
+- Safe Test Mode source-path audit: checkout returns before Edge Function invocation; coupon validation, review submission, order tracking, and return requests stop before invoking the function; stock, expense, shipment, and product-write handlers return or remain disabled; Admin coupon writes are blocked; review moderation and sample order status changes are local-only simulations. Payment controls on the sample order are disabled.
+- This is source/database verification only. No live browser interaction, mobile layout test, HTTP/API smoke request, valid checkout, review, or return request was executed. Keep those tests PENDING until a real non-destructive test is possible.
+- Current Security Advisor: Leaked Password Protection warning remains (plan limitation); the two internal-table RLS INFO findings above remain. Performance Advisor reports unused indexes while the Staging dataset has no operational workload; do not remove indexes solely on that basis.
