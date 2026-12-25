@@ -970,6 +970,20 @@ function getProductImage(product){
  const match=PRODUCT_IMAGE_URLS.find(item=>item.terms.some(term=>name.includes(term)));
  return product.image_url || (match ? match.url : "");
 }
+function getProductDescription(product){
+ const supplied=String(product?.description||"").trim();
+ if(supplied)return supplied;
+ const name=String(product?.name||"").toLowerCase();
+ const defaults=[
+  {terms:["fine knit polo"],text:"পরিপাটি পোলো স্টাইল—দৈনন্দিন ও স্মার্ট-ক্যাজুয়াল লুকের জন্য।"},
+  {terms:["tailored trouser"],text:"পরিপাটি ট্রাউজার স্টাইল—স্মার্ট ও ক্যাজুয়াল পোশাকের সঙ্গে মানানসই।"},
+  {terms:["heavyweight tee"],text:"হেভিওয়েট টি-শার্ট স্টাইল—ক্যাজুয়াল লুকের একটি ক্লাসিক পছন্দ।"},
+  {terms:["linen shirt"],text:"লিনেন শার্ট স্টাইল—পরিপাটি ও সহজে মানানসই দৈনন্দিন লুকের জন্য।"},
+  {terms:["oversized t-shirt","oversized tee"],text:"ওভারসাইজড টি-শার্ট স্টাইল—রিল্যাক্সড ক্যাজুয়াল লুকের জন্য।"}
+ ];
+ const match=defaults.find(item=>item.terms.some(term=>name.includes(term)));
+ return match?match.text:"";
+}
 const SAFE_TEST_PRODUCTS=[
  {id:"test-fine-knit-polo",name:"Fine Knit Polo",description:"Premium fine knit polo shirt",price:1990,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true},
  {id:"test-tailored-trouser",name:"Tailored Trouser",description:"Premium tailored mens trouser",price:2890,sizes:["M","L","XL","XXL"],stock:5,reserved_stock:0,cost_price:null,active:true},
@@ -998,15 +1012,16 @@ async function loadProducts(){
   const card=document.createElement("div");card.className="card";
   const imageUrl=getProductImage(p);
   const image=imageUrl?`<img src="${safeText(imageUrl)}" alt="${safeText(p.name)}" loading="lazy" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${safeText(p.name)} — ছবি বড় করে দেখুন" onerror="this.outerHTML='<div class=&quot;product-placeholder&quot;><span>Z</span><small>PREMIUM FASHION</small></div>'">`:`<div class="product-placeholder"><span>Z</span><small>PREMIUM FASHION</small></div>`;
-  const description=p.description?.trim()?`<p class="muted">${safeText(p.description)}</p>`:"";
+  const productDescription=getProductDescription(p);
+  const description=productDescription?`<p class="muted">${safeText(productDescription)}</p>`:"";
   const stockLabel=`<p class="muted stock-label">${SAFE_TEST_MODE?"স্টেজিং নমুনা স্টক: ":"স্টক: "}${safeText(p.availableStock)} পিস</p>`;
-  card.dataset.search=(String(p.name||"")+" "+String(p.description||"")).toLowerCase();
+  card.dataset.search=(String(p.name||"")+" "+getProductDescription(p)).toLowerCase();
   const pname=String(p.name||"").toLowerCase();
   card.dataset.category=pname.includes("polo")?"polo":pname.includes("trouser")?"trouser":pname.includes("shirt")&&!pname.includes("t-shirt")?"shirt":"tshirt";
   card.innerHTML=`<div class="product-media">${image}</div><h3>${safeText(p.name)}</h3>${description}${stockLabel}<p class="price">৳${safeText(p.price)}</p><button type="button" class="detailsButton addCartButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"OUT OF STOCK":"ADD TO CART"}</button><button type="button" class="btn orderButton" ${Number(p.availableStock)<=0?"disabled":""}>${Number(p.availableStock)<=0?"UNAVAILABLE":"ORDER NOW"}</button><button type="button" class="detailsButton">VIEW DETAILS</button>`;
   card.querySelector(".detailsButton:not(.addCartButton)").addEventListener("click",()=>{
    document.getElementById("detailsName").textContent=p.name||"পণ্যের বিস্তারিত";
-   document.getElementById("detailsDescription").textContent=p.description||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
+   document.getElementById("detailsDescription").textContent=getProductDescription(p)||"এই পণ্যের অতিরিক্ত বিবরণ এখনো যোগ করা হয়নি।";
    document.getElementById("detailsPrice").textContent="মূল্য: ৳"+p.price;
    document.getElementById("detailsSizes").textContent="সাইজ: "+(Array.isArray(p.sizes)&&p.sizes.length?p.sizes.join(", "):"তথ্য পাওয়া যায়নি");
    const realStock=Math.max(0,Number(p.stock)-Number(p.reserved_stock||0));document.getElementById("detailsStock").textContent=SAFE_TEST_MODE?"পরীক্ষার জন্য নমুনা স্টক: "+p.availableStock+" (বাস্তব স্টক এখানে দেখানো হচ্ছে না)":(realStock>0?"স্টক আছে: "+realStock:"বর্তমানে স্টকে নেই");
