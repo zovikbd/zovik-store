@@ -674,6 +674,8 @@ nav{flex-wrap:wrap;row-gap:8px}
 
 <h3 style="color:var(--gold)">ব্যবসার হিসাব ও রিপোর্ট</h3>
 <div id="businessSummary" class="orderbox">হিসাব লোড হচ্ছে...</div>
+<button type="button" class="btn smallbtn" id="exportBusinessCsv">হিসাব CSV ডাউনলোড</button>
+<p id="businessExportMessage" class="muted" aria-live="polite"></p>
 
 <h3 style="color:var(--gold)">স্টক যোগ/সমন্বয়</h3>
 <form id="stockForm">
@@ -1416,6 +1418,26 @@ async function fetchAllAdminRows(query,pageSize=500){
  }
  return {data:null,error:{message:"তথ্যের পরিমাণ বেশি হওয়ায় হিসাব সম্পূর্ণ লোড করা যায়নি।"}};
 }
+
+let businessReportCache=null;
+function csvCell(value){
+ let s=String(value??"");
+ if(/^[=+@\-]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+document.getElementById("exportBusinessCsv").addEventListener("click",()=>{
+ const msg=document.getElementById("businessExportMessage");
+ if(!currentAdmin||SAFE_TEST_MODE||!businessReportCache){msg.textContent="বাস্তব Admin লগইন করে রিপোর্ট লোড করুন।";return;}
+ const {orders,expenses,shipments}=businessReportCache;
+ const rows=[["ধরন","তারিখ","রেফারেন্স","অবস্থা","পরিমাণ (BDT)","পেমেন্ট/কুরিয়ার","বিবরণ"]];
+ orders.forEach(o=>rows.push(["অর্ডার",o.created_at||"",o.id,o.status,Number(o.total||0),o.payment_method||"",o.payment_status||""]));
+ expenses.forEach(e=>rows.push(["ব্যবসার খরচ",e.expense_date||"",e.id,"রেকর্ড",Number(e.amount||0),e.payment_method||"",e.category+" — "+e.description]));
+ shipments.forEach(s=>rows.push(["কুরিয়ার খরচ",s.created_at||"",s.order_id,s.status,Number(s.delivery_fee||0),s.courier_name||"",s.tracking_number||""]));
+ const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+ const a=document.createElement("a");a.href=url;a.download="zovik-business-report.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ msg.textContent="CSV রিপোর্ট তৈরি হয়েছে। মোট "+(rows.length-1)+"টি রেকর্ড।";
+});
 
 async function loadBusinessManagement(){
  const summary=document.getElementById("businessSummary");
