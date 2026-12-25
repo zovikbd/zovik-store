@@ -93,3 +93,13 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 - Staging migration history records 20261225090828_manual_payment_reference_verification. The migration file in this branch uses the matching version prefix.
 - Deployment run #52 for commit 33b8137a0baa9bc4166cd7b40adff3a6f307c681 completed successfully on the dedicated Staging Worker.
 - The Staging database still has zero orders. No test order or payment was created. The new Admin UI and authenticated manual-verification flow still require browser verification.
+
+
+## Latest Staging-only return/exchange workflow changes (2026-12-25)
+
+- Added the return_requests table with admin-only read access; public users cannot read or directly write request records.
+- Added a public request form that requires an order UUID and matching order phone number. Requests are accepted only after the order status is delivered; the customer policy asks them to contact ZOVIK within 3 days of receipt.
+- Added rate-limited return-request submission through Staging Edge Function version 7 and admin-only status review with an explicit transition flow.
+- Admin statuses: pending, approved, rejected, received, refunded, closed. A request marked refunded does not itself issue a payment; any payment refund must be separately verified and recorded by an admin.
+- No valid order, return request, refund, or test payment was created. The Staging database currently has zero orders and zero return requests.
+- Browser verification of the customer form and authenticated Admin review remains pending.

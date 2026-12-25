@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 
   const action = body.action;
   const phone = body.p_phone;
-  if ((action !== "checkout" && action !== "review") ||
+  if ((action !== "checkout" && action !== "review" && action !== "return") ||
       !cleanText(phone, 10, 24) || !/^[+0-9().\s-]+$/.test(phone) ||
       phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15) {
     return json(400, { error: "সঠিক তথ্য দিন।" }, origin);
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
       p_items,
       p_delivery_zone,
     };
-  } else {
+  } else if (action === "review") {
     const { p_order_id, p_rating, p_review } = body;
     if (typeof p_order_id !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p_order_id) ||
@@ -120,6 +120,21 @@ Deno.serve(async (req) => {
       p_phone: phone.trim(),
       p_rating,
       p_review: p_review.trim(),
+    };
+  } else {
+    const { p_order_id, p_reason, p_details = "" } = body;
+    if (typeof p_order_id !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p_order_id) ||
+        !["size_exchange", "wrong_item", "defective_item", "other"].includes(p_reason) ||
+        !cleanText(p_details, 0, 1000)) {
+      return json(400, { error: "ফেরত/এক্সচেঞ্জ অনুরোধের তথ্য সঠিক নয়।" }, origin);
+    }
+    rpcName = "submit_customer_return_request";
+    rpcArgs = {
+      p_order_id,
+      p_phone: phone.trim(),
+      p_reason,
+      p_details: p_details.trim(),
     };
   }
 
@@ -141,7 +156,7 @@ Deno.serve(async (req) => {
   const { data, error } = await admin.rpc(rpcName, rpcArgs);
   if (error) {
     console.warn("ZOVIK request rejected:", action, error.code);
-    const safeMessage = /stock|unavailable|limit|invalid|duplicate|delivered|already|সঠিক|স্টক|যাচাই|ইতিমধ্যে/i.test(error.message)
+    const safeMessage = /stock|unavailable|limit|invalid|duplicate|delivered|delivery|already|return|order|phone|request|সঠিক|স্টক|যাচাই|ইতিমধ্যে|ফেরত|এক্সচেঞ্জ/i.test(error.message)
       ? error.message : "তথ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।";
     return json(400, { error: safeMessage }, origin);
   }

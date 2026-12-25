@@ -545,6 +545,25 @@ nav{flex-wrap:wrap;row-gap:8px}
 <li>একই পণ্য/সাইজ পাওয়া না গেলে বিকল্প বা রিফান্ডের ব্যবস্থা WhatsApp-এ আলোচনা করে নিশ্চিত করা হবে।</li>
 </ul>
 <p class="muted">অনুরোধ ও সহায়তা: WhatsApp 01929335991। পণ্য ফেরত পাঠানোর আগে অবশ্যই আমাদের সঙ্গে যোগাযোগ করুন।</p>
+<h3 style="color:var(--gold2)">ফেরত / সাইজ এক্সচেঞ্জের অনুরোধ</h3>
+<p class="muted">শুধু Delivered অর্ডারের জন্য অনুরোধ জমা দিন। পণ্য হাতে পাওয়ার ৩ দিনের মধ্যে অনুরোধ করুন। ZOVIK নীতিমালা অনুযায়ী যাচাই করে সিদ্ধান্ত জানাবে; রিফান্ড স্বয়ংক্রিয় নয়। প্রয়োজনীয় ছবি/ভিডিও WhatsApp-এ পাঠান।</p>
+<form id="returnRequestForm">
+<label for="returnOrderId">অর্ডার নম্বর (UUID)</label>
+<input id="returnOrderId" type="text" maxlength="36" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" placeholder="অর্ডার নম্বর লিখুন" required>
+<label for="returnPhone">অর্ডারে দেওয়া মোবাইল নম্বর</label>
+<input id="returnPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="অর্ডারের মোবাইল নম্বর" required>
+<label for="returnReason">অনুরোধের কারণ</label>
+<select id="returnReason" required>
+<option value="size_exchange">সাইজ পরিবর্তন</option>
+<option value="wrong_item">ভুল পণ্য পেয়েছি</option>
+<option value="defective_item">পণ্য ত্রুটিপূর্ণ</option>
+<option value="other">অন্যান্য</option>
+</select>
+<label for="returnDetails">বিস্তারিত (ঐচ্ছিক)</label>
+<textarea id="returnDetails" maxlength="1000" placeholder="সমস্যার সংক্ষিপ্ত বিবরণ"></textarea>
+<button class="btn" type="submit">RETURN / EXCHANGE REQUEST</button>
+</form>
+<p id="returnRequestMessage" class="muted" aria-live="polite"></p>
 </div>
 </section>
 <section id="reviews">
@@ -653,12 +672,13 @@ nav{flex-wrap:wrap;row-gap:8px}
 <h3 style="color:var(--gold)">খরচের তালিকা</h3>
 <div id="expenseList" class="orderbox">খরচের তালিকা লোড হচ্ছে...</div>
 <h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
+<h3 style="color:var(--gold)">Return / Exchange Requests</h3><div id="returnRequestsList" class="orderbox">ফেরত/এক্সচেঞ্জ অনুরোধ লোড হচ্ছে...</div>
 </div>
 </section>
 <section id="privacy">
 <h2>PRIVACY POLICY</h2>
 <div class="panel">
- <p class="muted">ZOVIK অর্ডার পরিচালনার জন্য ক্রেতার নাম, ফোন নম্বর, ডেলিভারি ঠিকানা, পণ্যের পছন্দ, সাইজ ও অর্ডার-সংক্রান্ত তথ্য সংগ্রহ করে।</p>
+ <p class="muted">ZOVIK অর্ডার পরিচালনা, পেমেন্ট যাচাই এবং ফেরত/এক্সচেঞ্জ অনুরোধ পর্যালোচনার জন্য ক্রেতার নাম, ফোন নম্বর, ডেলিভারি ঠিকানা, পণ্যের পছন্দ, সাইজ, অর্ডার-সংক্রান্ত তথ্য ও গ্রাহকের দেওয়া অনুরোধের বিবরণ সংগ্রহ করতে পারে। পেমেন্ট যাচাইয়ের ক্ষেত্রে গ্রাহকের দেওয়া লেনদেন/রেফারেন্স নম্বরও সংরক্ষিত হতে পারে।</p>
  <p class="muted">এই তথ্য অর্ডার নিশ্চিত করা, কুরিয়ারে পাঠানো, ডেলিভারি সমন্বয়, গ্রাহক সহায়তা, জালিয়াতি প্রতিরোধ এবং প্রয়োজনীয় ব্যবসায়িক রেকর্ড রাখার কাজে ব্যবহার হতে পারে।</p>
  <p class="muted">ডেলিভারির প্রয়োজনে প্রাসঙ্গিক তথ্য কুরিয়ার সেবাদাতার সঙ্গে শেয়ার করা হতে পারে। ZOVIK গ্রাহকের ব্যক্তিগত তথ্য বিক্রি করার উদ্দেশ্যে সংগ্রহ করে না।</p>
  <p class="muted">অ্যাকাউন্ট ও অর্ডার তথ্য সুরক্ষিত রাখার জন্য যুক্তিসঙ্গত ব্যবস্থা নেওয়া হয়। তবে ইন্টারনেটে কোনো তথ্য আদান-প্রদান শতভাগ ঝুঁকিমুক্ত বলে নিশ্চয়তা দেওয়া যায় না।</p>
@@ -1124,12 +1144,66 @@ document.getElementById("reviewForm").addEventListener("submit",async e=>{
  }catch(err){console.error("ZOVIK review submit error:",err);msg.textContent="সংযোগ সমস্যা। পরে আবার চেষ্টা করুন।";}
  finally{button.disabled=false;}
 });
+document.getElementById("returnRequestForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),msg=document.getElementById("returnRequestMessage");
+ if(SAFE_TEST_MODE){msg.textContent="SAFE TEST MODE: অনুরোধটি শুধু স্থানীয়ভাবে পরীক্ষা করা হয়েছে; কোনো বাস্তব অনুরোধ সংরক্ষণ হয়নি।";return;}
+ if(!db){msg.textContent="অনুরোধ জমা দেওয়ার সংযোগ প্রস্তুত নয়। পরে আবার চেষ্টা করুন।";return;}
+ button.disabled=true;msg.textContent="অর্ডার যাচাই করে অনুরোধ জমা দেওয়া হচ্ছে...";
+ try{
+  const {data,error}=await db.functions.invoke("zovik-checkout",{
+   body:{
+    action:"return",
+    p_order_id:document.getElementById("returnOrderId").value.trim(),
+    p_phone:document.getElementById("returnPhone").value.trim(),
+    p_reason:document.getElementById("returnReason").value,
+    p_details:document.getElementById("returnDetails").value.trim().replace(/[\\r\\n\\t]+/g," ")
+   }
+  });
+  if(error){msg.textContent="অনুরোধ জমা হয়নি: "+(error.message||"অর্ডার বা ফোন যাচাই করা যায়নি");return;}
+  msg.textContent="আপনার ফেরত/এক্সচেঞ্জ অনুরোধ জমা হয়েছে। অনুরোধ নম্বর: "+(data?.request_id||"প্রাপ্ত")+"। যাচাইয়ের পর WhatsApp-এ যোগাযোগ করা হতে পারে।";
+  form.reset();
+ }catch(err){console.error("ZOVIK return request error:",err);msg.textContent="সংযোগ সমস্যা। পরে আবার চেষ্টা করুন।";}
+ finally{button.disabled=false;}
+});
+async function loadReturnRequests(){
+ const box=document.getElementById("returnRequestsList");
+ if(!box||!currentAdmin)return;
+ if(SAFE_TEST_MODE){box.textContent="SAFE TEST MODE: বাস্তব ফেরত/এক্সচেঞ্জ অনুরোধ দেখানো হচ্ছে না।";return;}
+ const {data,error}=await db.from("return_requests")
+  .select("id,order_id,customer_phone,reason,details,status,admin_notes,created_at")
+  .order("created_at",{ascending:false}).limit(100);
+ if(error){console.error("ZOVIK return request load error:",error);box.textContent="অনুরোধ লোড হয়নি: "+(error.message||"অনুমতির সমস্যা");return;}
+ if(!data||!data.length){box.textContent="এখনো কোনো ফেরত/এক্সচেঞ্জ অনুরোধ নেই।";return;}
+ box.innerHTML="";
+ const reasons={size_exchange:"সাইজ পরিবর্তন",wrong_item:"ভুল পণ্য",defective_item:"ত্রুটিপূর্ণ পণ্য",other:"অন্যান্য"};
+ const labels={pending:"অপেক্ষমাণ",approved:"অনুমোদিত",rejected:"প্রত্যাখ্যাত",received:"পণ্য ফেরত পাওয়া গেছে",refunded:"রিফান্ড সম্পন্ন",closed:"বন্ধ"};
+ const transitions={pending:["pending","approved","rejected","closed"],approved:["approved","received","refunded","closed"],received:["received","refunded","closed"],rejected:["rejected","closed"],refunded:["refunded","closed"],closed:["closed"]};
+ data.forEach(r=>{
+  const item=document.createElement("div");item.className="orderrow";
+  const info=document.createElement("div");
+  info.innerHTML="<b>অনুরোধ: "+safeText(r.id)+"</b><p>অর্ডার: "+safeText(r.order_id)+"</p><p>ফোন: "+safeText(r.customer_phone)+"</p><p>কারণ: "+safeText(reasons[r.reason]||r.reason)+"</p><p>বিস্তারিত: "+safeText(r.details||"—")+"</p><p>তারিখ: "+safeText(new Date(r.created_at).toLocaleString("bn-BD"))+"</p><p>অবস্থা: "+safeText(labels[r.status]||r.status)+"</p>";
+  const status=document.createElement("select");status.setAttribute("aria-label","ফেরত অনুরোধের অবস্থা");
+  Object.entries(labels).forEach(([value,label])=>{const op=document.createElement("option");op.value=value;op.textContent=label;op.selected=value===r.status;op.disabled=!(transitions[r.status]||[]).includes(value);status.appendChild(op);});
+  const notes=document.createElement("textarea");notes.maxLength=1000;notes.value=r.admin_notes||"";notes.placeholder="Admin নোট (ঐচ্ছিক)";notes.setAttribute("aria-label","ফেরত অনুরোধের Admin নোট");
+  const save=document.createElement("button");save.type="button";save.className="btn smallbtn";save.textContent="অবস্থা সংরক্ষণ";
+  save.onclick=async()=>{
+   save.disabled=true;
+   const {data:updated,error:updateError}=await db.rpc("admin_update_return_request",{
+    p_request_id:r.id,p_status:status.value,p_admin_notes:notes.value.trim().replace(/[\\r\\n\\t]+/g," ")||null
+   });
+   if(updateError||!updated){alert("অনুরোধ আপডেট হয়নি: "+(updateError?.message||"অবস্থার পরিবর্তন অনুমোদিত নয়"));save.disabled=false;return;}
+   await loadReturnRequests();
+  };
+  item.append(info,status,notes,save);box.appendChild(item);
+ });
+}
 async function checkAdmin(){
  if(SAFE_TEST_MODE){
   currentAdmin={id:"zovik-safe-test-session"};
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
-  await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement()]);
+  await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement(),loadReturnRequests()]);
   return;
  }
  if(!db){showLogin();document.getElementById("loginMessage").textContent="Admin সংযোগ প্রস্তুত নয়। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";return;}
@@ -1137,7 +1211,7 @@ async function checkAdmin(){
  if(error||!user){showLogin();return;}
  const {data,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
  if(roleError||!data){await db.auth.signOut();showLogin();return;}
- currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement()]);
+ currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement(),loadReturnRequests()]);
 }
 async function loadAdminReviews(){
  const box=document.getElementById("adminReviews");
