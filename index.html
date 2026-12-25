@@ -1422,13 +1422,30 @@ async function loadOrders(){
   const deliveryText=o.delivery_charge===null||o.delivery_charge===undefined?"রেকর্ডে নেই":(Number(o.delivery_charge)===0?"৳0 (রেকর্ডে ০)":"৳"+safeText(o.delivery_charge));
   const stockText=o.stock_deducted===true?"স্টক কাটা হয়েছে":(o.stock_reserved===true?"স্টক অর্ডারের জন্য সংরক্ষিত":(o.stock_deducted===false?"স্টক কাটা হয়নি":"স্টক অবস্থা অজানা"));
   const itemLines=Array.isArray(o.order_items)&&o.order_items.length?o.order_items.map(line=>safeText(line.product_name)+" · "+safeText(line.size||"সাইজ নেই")+" · "+safeText(line.quantity)+" × ৳"+safeText(line.price)).join("<br>"):safeText(o.product_name)+" · "+safeText(o.size)+" · "+safeText(o.quantity)+" × ৳"+safeText(o.unit_price);
-  item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য:<br>${itemLines}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>সাবটোটাল: ৳${safeText(o.subtotal??(Number(o.total)-Number(o.delivery_charge)))} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p>`;
+  item.innerHTML=`<b>${safeText(o.customer_name)}</b><p>পণ্য:<br>${itemLines}</p><p>ফোন: ${safeText(o.phone)}</p><p>ঠিকানা: ${safeText(o.address)}</p><p>সাবটোটাল: ৳${safeText(o.subtotal??(Number(o.total)-Number(o.delivery_charge)))} | ডেলিভারি: ${deliveryText} | মোট: ৳${safeText(o.total)}</p><p>স্টক: ${stockText}</p><p>স্ট্যাটাস: ${safeText(o.status)}</p><p>পেমেন্ট: ${safeText(o.payment_status||"unpaid")} · পদ্ধতি: ${safeText(o.payment_method||"cod")}${o.payment_reference ? " · রেফারেন্স: "+safeText(o.payment_reference) : ""}</p>`;
   const paySelect=document.createElement("select");
+  paySelect.setAttribute("aria-label","পেমেন্টের অবস্থা");
   ["unpaid","paid","failed","refunded"].forEach(s=>{const op=document.createElement("option");op.value=s;op.textContent="পেমেন্ট: "+s;op.selected=(o.payment_status||"unpaid")===s;paySelect.appendChild(op);});
+  const payMethodSelect=document.createElement("select");
+  payMethodSelect.setAttribute("aria-label","পেমেন্ট পদ্ধতি");
+  [["cod","Cash on Delivery"],["bkash","bKash"],["nagad","Nagad"],["bank","Bank"],["mobile_finance","Mobile Finance (legacy)"],["other","Other"]].forEach(([value,label])=>{const op=document.createElement("option");op.value=value;op.textContent=label;op.selected=(o.payment_method||"cod")===value;payMethodSelect.appendChild(op);});
+  const paymentReference=document.createElement("input");
+  paymentReference.type="text";paymentReference.maxLength=120;paymentReference.value=o.payment_reference||"";
+  paymentReference.placeholder="লেনদেন আইডি / রেফারেন্স (প্রযোজ্য হলে)";
+  paymentReference.setAttribute("aria-label","পেমেন্ট লেনদেন আইডি বা রেফারেন্স");
   const payButton=document.createElement("button");payButton.className="btn smallbtn";payButton.textContent="পেমেন্ট আপডেট";
-  if(o._zovik_test){paySelect.disabled=true;payButton.disabled=true;payButton.textContent="TEST — কোনো পেমেন্ট নয়";}
-  payButton.onclick=async()=>{if(o._zovik_test)return;payButton.disabled=true;const {data,error}=await db.rpc("admin_set_order_payment",{p_order_id:o.id,p_status:paySelect.value,p_method:o.payment_method||"cod",p_reference:null});if(error||!data){alert("পেমেন্টের অবস্থা আপডেট হয়নি: "+(error?.message||"অনুমতি নেই"));payButton.disabled=false;return;}alert("পেমেন্টের অবস্থা আপডেট হয়েছে: "+paySelect.value);await loadBusinessManagement();payButton.disabled=false;};
-  item.append(paySelect,payButton);
+  if(o._zovik_test){[paySelect,payMethodSelect,paymentReference,payButton].forEach(control=>control.disabled=true);payButton.textContent="TEST — কোনো পেমেন্ট নয়";}
+  payButton.onclick=async()=>{
+   if(o._zovik_test)return;
+   const method=payMethodSelect.value,reference=paymentReference.value.trim();
+   if(paySelect.value==="paid"&&["bkash","nagad","bank","mobile_finance"].includes(method)&&!reference){alert("ডিজিটাল পেমেন্ট Paid করার আগে লেনদেন আইডি বা রেফারেন্স লিখুন।");paymentReference.focus();return;}
+   payButton.disabled=true;
+   const {data,error}=await db.rpc("admin_set_order_payment",{p_order_id:o.id,p_status:paySelect.value,p_method:method,p_reference:reference||null});
+   if(error||!data){alert("পেমেন্টের অবস্থা আপডেট হয়নি: "+(error?.message||"অনুমতি নেই"));payButton.disabled=false;return;}
+   alert("পেমেন্টের অবস্থা আপডেট হয়েছে: "+paySelect.value);
+   await loadOrders();await loadBusinessManagement();payButton.disabled=false;
+  };
+  item.append(paySelect,payMethodSelect,paymentReference,payButton);
 
   const statusFlow={pending:["new","confirmed","cancelled"],new:["confirmed","cancelled"],confirmed:["processing","cancelled"],processing:["shipped","cancelled"],shipped:["delivered"],delivered:[],cancelled:[]};
   const allowedStatuses=o._zovik_test?["pending","new","confirmed","processing","shipped","delivered","cancelled"]:[o.status,...(statusFlow[o.status]||[])];
