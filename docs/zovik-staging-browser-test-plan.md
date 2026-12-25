@@ -133,3 +133,11 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 - Origin/CORS validation is not authentication; the function intentionally has `verify_jwt=false` because public customers are not signed in. Database RPCs still enforce order/review/return ownership and state checks. Do not treat the Origin allowlist as a substitute for those checks.
 - The browser Safe Test Mode order handler validates the cart and returns before invoking the Edge Function, so it does not create a real order or change stock. No valid checkout or review payload was submitted during this review.
 - Live HTTP requests (including OPTIONS/invalid POST cases) and visual browser tests remain pending; source inspection is not a substitute for those tests.
+
+
+## Safe Test Mode catalogue copy correction (2026-12-25)
+
+- Cleared the four hard-coded English mock descriptions in `SAFE_TEST_PRODUCTS` so the existing Bengali display-fallback descriptions are used in Staging Safe Test Mode as well as the normal catalogue.
+- This is a frontend-only Staging branch change. It does not alter database product descriptions, names, prices, images, stock, or Production.
+- Commit: `6360e85a7bcdf3ce95c9e9b9985abb21344d0ee3`.
+- Browser confirmation of the rendered result remains pending.
