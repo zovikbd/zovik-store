@@ -103,3 +103,10 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 - Admin statuses: pending, approved, rejected, received, refunded, closed. A request marked refunded does not itself issue a payment; any payment refund must be separately verified and recorded by an admin.
 - No valid order, return request, refund, or test payment was created. The Staging database currently has zero orders and zero return requests.
 - Browser verification of the customer form and authenticated Admin review remains pending.
+
+
+## Return-window enforcement update (2026-12-25)
+
+- Added orders.delivered_at. The existing order-status trigger sets this timestamp automatically when an admin moves an order from shipped to delivered and rejects direct client edits to that timestamp.
+- Customer return/exchange requests are now server-checked against delivered_at and rejected once more than 3 days have elapsed. The check is based on delivery status time, not order creation time.
+- Staging migration history records 20261225091249_enforce_three_day_return_window. No order or return-request rows were created while applying this migration.
