@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 
   const action = body.action;
   const phone = body.p_phone;
-  if ((action !== "checkout" && action !== "review" && action !== "return") ||
+  if ((action !== "checkout" && action !== "review" && action !== "return" && action !== "coupon") ||
       !cleanText(phone, 10, 24) || !/^[+0-9().\s-]+$/.test(phone) ||
       phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15) {
     return json(400, { error: "সঠিক তথ্য দিন।" }, origin);
@@ -83,10 +83,11 @@ Deno.serve(async (req) => {
   let rpcName: string;
   let rpcArgs: Record<string, unknown>;
   if (action === "checkout") {
-    const { p_customer_name, p_address, p_items, p_delivery_zone } = body;
+    const { p_customer_name, p_address, p_items, p_delivery_zone, p_coupon_code } = body;
     if (!cleanText(p_customer_name, 2, 100) || !cleanText(p_address, 5, 500) ||
         !Array.isArray(p_items) || p_items.length < 1 || p_items.length > 10 ||
-        !["dhaka", "sub_dhaka", "outside_dhaka"].includes(String(p_delivery_zone))) {
+        !["dhaka", "sub_dhaka", "outside_dhaka"].includes(String(p_delivery_zone)) ||
+        (p_coupon_code !== undefined && p_coupon_code !== null && p_coupon_code !== "" && !cleanText(p_coupon_code, 3, 30))) {
       return json(400, { error: "অর্ডারের তথ্য সঠিক নয়।" }, origin);
     }
     for (const item of p_items) {
@@ -105,7 +106,17 @@ Deno.serve(async (req) => {
       p_address: p_address.trim(),
       p_items,
       p_delivery_zone,
+      p_coupon_code: typeof p_coupon_code === "string" ? p_coupon_code.trim().toUpperCase() : null,
     };
+  } else if (action === "coupon") {
+    const { p_code, p_subtotal } = body;
+    if (!cleanText(p_code, 3, 30) || !/^[A-Za-z0-9_-]+$/.test(p_code) || typeof p_subtotal !== "number" || !Number.isFinite(p_subtotal) || p_subtotal <= 0 || p_subtotal > 10000000) return json(400, { error: "কুপনের তথ্য সঠিক নয়।" }, origin);
+    rpcName = "validate_zovik_coupon";
+    rpcArgs = { p_code: p_code.trim().toUpperCase(), p_phone: phone.trim(), p_subtotal };
+  } else if (action === "coupon") {
+    const { p_code, p_subtotal } = body;
+    if (!cleanText(p_code,3,30) || !/^[A-Za-z0-9_-]+$/.test(p_code) || typeof p_subtotal !== "number" || !Number.isFinite(p_subtotal) || p_subtotal<=0 || p_subtotal>10000000) return json(400,{error:"কুপনের তথ্য সঠিক নয়।"},origin);
+    rpcName="validate_zovik_coupon";rpcArgs={p_code:p_code.trim().toUpperCase(),p_phone:phone.trim(),p_subtotal};
   } else if (action === "review") {
     const { p_order_id, p_rating, p_review } = body;
     if (typeof p_order_id !== "string" ||

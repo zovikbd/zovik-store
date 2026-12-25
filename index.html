@@ -671,7 +671,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <div id="customerList" class="orderbox">গ্রাহক তথ্য লোড হচ্ছে...</div>
 <h3 style="color:var(--gold)">খরচের তালিকা</h3>
 <div id="expenseList" class="orderbox">খরচের তালিকা লোড হচ্ছে...</div>
-<h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
+<h3 style="color:var(--gold)">কুপন পরিচালনা</h3><form id="couponAdminForm"><input id="adminCouponCode" maxlength="30" pattern="[A-Za-z0-9_-]{3,30}" placeholder="কুপন কোড" required><select id="adminCouponType"><option value="percent">শতকরা ছাড় (%)</option><option value="fixed">নির্দিষ্ট টাকা (৳)</option></select><input id="adminCouponValue" type="number" min="0.01" step="0.01" placeholder="ছাড়ের পরিমাণ" required><input id="adminCouponMinimum" type="number" min="0" step="0.01" value="0" placeholder="ন্যূনতম অর্ডার মূল্য"><input id="adminCouponMaximum" type="number" min="0.01" step="0.01" placeholder="সর্বোচ্চ ছাড় (ঐচ্ছিক)"><label for="adminCouponStart">শুরুর সময়</label><input id="adminCouponStart" type="datetime-local" required><label for="adminCouponEnd">শেষের সময়</label><input id="adminCouponEnd" type="datetime-local" required><input id="adminCouponLimit" type="number" min="1" step="1" placeholder="সর্বমোট ব্যবহারের সীমা (ঐচ্ছিক)"><input id="adminCouponPerPhone" type="number" min="1" max="20" value="1" placeholder="প্রতি ফোনে ব্যবহারের সীমা"><label><input id="adminCouponActive" type="checkbox"> কুপন চালু করুন</label><button class="btn" type="submit">কুপন সংরক্ষণ</button></form><p id="couponAdminMessage" class="muted" aria-live="polite"></p><div id="adminCouponList" class="orderbox">কুপন লোড হচ্ছে...</div><h3 style="color:var(--gold)">Review Moderation</h3><div id="adminReviews" class="orderbox">রিভিউ লোড হচ্ছে...</div>
 <h3 style="color:var(--gold)">Return / Exchange Requests</h3><div id="returnRequestsList" class="orderbox">ফেরত/এক্সচেঞ্জ অনুরোধ লোড হচ্ছে...</div>
 </div>
 </section>
@@ -746,6 +746,7 @@ nav{flex-wrap:wrap;row-gap:8px}
 <option value="sub_dhaka">ঢাকার আশেপাশে — ৳80</option>
 <option value="outside_dhaka">ঢাকার বাইরে — ৳120</option>
 </select>
+<div class="panel" style="margin:10px 0;padding:12px"><label for="couponCode">কুপন কোড (ঐচ্ছিক)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="couponCode" type="text" maxlength="30" placeholder="কুপন কোড লিখুন" style="flex:1;min-width:150px"><button type="button" class="btn smallbtn" id="applyCoupon">কুপন যাচাই</button></div><p id="couponMessage" class="muted" aria-live="polite">কুপন থাকলে এখানে লিখে যাচাই করুন।</p></div>
 <div class="payment-note" role="note" style="border:1px solid #6f562a;background:#100d08;color:#e8d39a;padding:11px 12px;margin:12px 0;font-size:13px;line-height:1.7">
 <strong>পেমেন্ট পদ্ধতি: Cash on Delivery (COD)</strong><br>
 পণ্য হাতে পাওয়ার পর ডেলিভারি প্রতিনিধিকে মূল্য পরিশোধ করবেন। অনলাইনে অগ্রিম পেমেন্টের ব্যবস্থা বর্তমানে চালু নেই।
@@ -802,6 +803,7 @@ let cartCheckoutMode = false;
 const shoppingCart=[];
 let currentAdmin = null;
 let orderSubmitting = false;
+let appliedCouponCode=null,appliedCouponDiscount=0;
 let orderModalOpener = null;
 function openOrderModal(){
  const modal=document.getElementById("orderModal");
@@ -848,9 +850,20 @@ function updateOrderPrice(){
   subtotal=(Number(chosenProduct?.price)||0)*qty;
  }
  const fee=DELIVERY_FEES[zone]??60;
- document.getElementById("priceSummary").innerHTML=`পণ্যের মূল্য: ৳${subtotal}<br>ডেলিভারি চার্জ: ৳${fee}<br><b>সর্বমোট: ৳${subtotal+fee}</b>`;
+ const discount=Math.min(subtotal,Math.max(0,Number(appliedCouponDiscount)||0));
+ document.getElementById("priceSummary").innerHTML=`পণ্যের মূল্য: ৳${subtotal}<br>কুপন ছাড়: ৳${discount.toFixed(2)}<br>ডেলিভারি চার্জ: ৳${fee}<br><b>সর্বমোট: ৳${(subtotal-discount+fee).toFixed(2)}</b>`;
 }
-
+document.getElementById("applyCoupon").addEventListener("click",async()=>{
+ const code=document.getElementById("couponCode").value.trim().toUpperCase(),phone=document.getElementById("customerPhone").value.trim(),msg=document.getElementById("couponMessage");
+ const subtotal=cartCheckoutMode?shoppingCart.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0):(Number(chosenProduct?.price)||0)*Math.max(1,Number(document.getElementById("orderQty").value)||1);
+ if(!code){appliedCouponCode=null;appliedCouponDiscount=0;msg.textContent="কুপন কোড লিখুন।";updateOrderPrice();return;}
+ if(!phone||phone.replace(/\D/g,"").length<10){msg.textContent="কুপন যাচাইয়ের আগে সঠিক মোবাইল নম্বর দিন।";return;}
+ const button=document.getElementById("applyCoupon");button.disabled=true;msg.textContent="কুপন যাচাই হচ্ছে...";
+ try{const {data,error}=await db.functions.invoke("zovik-checkout",{body:{action:"coupon",p_phone:phone,p_code:code,p_subtotal:subtotal}});
+ if(error||!data?.valid){appliedCouponCode=null;appliedCouponDiscount=0;msg.textContent="কুপন গ্রহণ করা যায়নি: "+(data?.error||error?.message||"যাচাই ব্যর্থ");}
+ else{appliedCouponCode=data.code;appliedCouponDiscount=Number(data.discount)||0;msg.textContent="✓ কুপন গ্রহণ হয়েছে। ছাড়: ৳"+appliedCouponDiscount.toFixed(2);}updateOrderPrice();
+ }catch(err){appliedCouponCode=null;appliedCouponDiscount=0;msg.textContent="কুপন যাচাই করা যায়নি।";updateOrderPrice();}finally{button.disabled=false;}
+});
 const PRODUCT_IMAGE_URLS = [
  {terms:["fine knit polo","fine-knit-polo"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/fine-knit-polo.webp"},
  {terms:["heavyweight tee","heavyweight-tee"],url:"https://bkcqzavuvhjeqnucyhex.supabase.co/storage/v1/object/public/products/heavyweight-tee.webp"},
@@ -1093,7 +1106,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   const {data,error}=await db.functions.invoke("zovik-checkout",{
    body:{action:"checkout",p_customer_name:name,p_phone:phone,p_address:address,
     p_items:itemsToSubmit.map(({product_id,size,quantity})=>({product_id,size,quantity})),
-    p_delivery_zone:deliveryZone}
+    p_delivery_zone:deliveryZone,p_coupon_code:appliedCouponCode}
   });
   if(error){
    console.error("Order RPC error:",error);
@@ -1105,7 +1118,7 @@ document.getElementById("orderForm").addEventListener("submit",async e=>{
   button.dataset.submitted="true";button.disabled=true;button.textContent="ORDER RECEIVED";
   if(cartCheckoutMode){shoppingCart.length=0;renderCart();}
   else{const cartIndex=shoppingCart.findIndex(item=>item.product.id===chosenProduct.id&&item.size===size);if(cartIndex>=0){shoppingCart.splice(cartIndex,1);renderCart();}}
-  form.reset();loadProducts().catch(error=>console.error("ZOVIK product refresh error:",error));
+  form.reset();appliedCouponCode=null;appliedCouponDiscount=0;document.getElementById("couponMessage").textContent="কুপন থাকলে এখানে লিখে যাচাই করুন।";loadProducts().catch(error=>console.error("ZOVIK product refresh error:",error));
  }catch(error){console.error(error);message.textContent="সংযোগ সমস্যা: "+(error?.message||String(error));}
  finally{orderSubmitting=false;if(button.dataset.submitted!=="true"&&button.dataset.tested!=="true")button.disabled=false;}
 });
@@ -1203,7 +1216,7 @@ async function checkAdmin(){
   currentAdmin={id:"zovik-safe-test-session"};
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
-  await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement(),loadReturnRequests()]);
+  await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement(),loadReturnRequests(),loadAdminCoupons()]);
   return;
  }
  if(!db){showLogin();document.getElementById("loginMessage").textContent="Admin সংযোগ প্রস্তুত নয়। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";return;}
@@ -1213,6 +1226,8 @@ async function checkAdmin(){
  if(roleError||!data){await db.auth.signOut();showLogin();return;}
  currentAdmin=user;document.getElementById("loginPanel").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden");await Promise.all([loadOrders(),loadAdminReviews(),loadAdminProducts(),loadBusinessManagement(),loadReturnRequests()]);
 }
+async function loadAdminCoupons(){const box=document.getElementById("adminCouponList");if(!box||!currentAdmin)return;const {data,error}=await db.from("coupons").select("code,discount_type,discount_value,usage_limit,usage_count,active").order("created_at",{ascending:false});if(error){box.textContent="কুপন লোড হয়নি: "+error.message;return;}box.innerHTML="";if(!data?.length){box.textContent="এখনো কোনো কুপন তৈরি হয়নি।";return;}data.forEach(c=>{const row=document.createElement("div");row.className="orderrow";row.textContent=c.code+" · "+(c.discount_type==="percent"?c.discount_value+"%":"৳"+c.discount_value)+" · ব্যবহার "+c.usage_count+(c.usage_limit===null?"/∞":"/"+c.usage_limit)+" · "+(c.active?"চালু":"বন্ধ");box.appendChild(row);});}
+document.getElementById("couponAdminForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,msg=document.getElementById("couponAdminMessage"),button=form.querySelector('button[type="submit"]');if(!currentAdmin){msg.textContent="Admin লগইন প্রয়োজন।";return;}const start=new Date(document.getElementById("adminCouponStart").value),end=new Date(document.getElementById("adminCouponEnd").value);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){msg.textContent="কুপনের শুরুর ও শেষের সময় সঠিক দিন।";return;}button.disabled=true;msg.textContent="কুপন সংরক্ষণ হচ্ছে...";try{const {error}=await db.rpc("admin_save_zovik_coupon",{p_code:document.getElementById("adminCouponCode").value.trim().toUpperCase(),p_discount_type:document.getElementById("adminCouponType").value,p_discount_value:Number(document.getElementById("adminCouponValue").value),p_minimum_subtotal:Number(document.getElementById("adminCouponMinimum").value||0),p_maximum_discount:document.getElementById("adminCouponMaximum").value?Number(document.getElementById("adminCouponMaximum").value):null,p_starts_at:start.toISOString(),p_ends_at:end.toISOString(),p_usage_limit:document.getElementById("adminCouponLimit").value?Number(document.getElementById("adminCouponLimit").value):null,p_per_phone_limit:Number(document.getElementById("adminCouponPerPhone").value||1),p_active:document.getElementById("adminCouponActive").checked});if(error)throw error;msg.textContent="✓ কুপন সংরক্ষিত হয়েছে।";form.reset();document.getElementById("adminCouponMinimum").value="0";document.getElementById("adminCouponPerPhone").value="1";await loadAdminCoupons();}catch(err){msg.textContent="কুপন সংরক্ষণ হয়নি: "+(err.message||"তথ্য যাচাই সমস্যা");}finally{button.disabled=false;}});
 async function loadAdminReviews(){
  const box=document.getElementById("adminReviews");
  if(!box||!currentAdmin)return;

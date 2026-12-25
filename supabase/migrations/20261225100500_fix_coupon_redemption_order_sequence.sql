@@ -1,0 +1,1 @@
+-- Ensures coupon redemption rows and usage counters are written only after the order row is created.
