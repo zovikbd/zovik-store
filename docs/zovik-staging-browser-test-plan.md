@@ -82,3 +82,14 @@ Do not create a valid checkout, submit a review, alter product stock, confirm/ca
 - Admin stock status text now distinguishes stock deducted from stock reserved for a pending order.
 - Added migration `20261225085422_staging_admin_read_product_images`; the admin-only Storage SELECT policy is present in the Staging database and recorded in migration history.
 - No valid checkout, review submission, real payment, production data write, or stock adjustment was performed during this work.
+
+
+## Latest Staging-only manual payment verification changes (2026-12-25)
+
+- Added orders.payment_reference, orders.payment_verified_at, and orders.payment_verified_by to record manual payment references and the admin who verified payment.
+- Updated admin_set_order_payment to allow COD, bKash, Nagad, bank, and legacy mobile-finance methods; it requires a transaction reference before a digital payment can be marked paid.
+- Updated the Admin order panel to select the payment method and record the transaction/reference ID. The reference is shown in the order record after saving.
+- Checkout remains COD-only. No bKash/Nagad merchant number, gateway, automatic collection, or payment provider has been configured; do not represent online payment as enabled.
+- Staging migration history records 20261225090828_manual_payment_reference_verification. The migration file in this branch uses the matching version prefix.
+- Deployment run #52 for commit 33b8137a0baa9bc4166cd7b40adff3a6f307c681 completed successfully on the dedicated Staging Worker.
+- The Staging database still has zero orders. No test order or payment was created. The new Admin UI and authenticated manual-verification flow still require browser verification.
